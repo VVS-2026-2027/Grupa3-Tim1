@@ -29,9 +29,9 @@ Nije bilo proširenja metoda.
 
 ### 1.2. Kontrolni graf i IDE Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):** 
-  *![alt text](<Kontrolni dijagram.jpg>)*
+  *![Kontrolni dijagram](dodatak_izvjestaju/Nermin_Hajradinović/Kontrolni%20dijagram.jpg)*
 * **Screenshot IDE Code Metrics alata:**
-  *![alt text](image.png)*
+  *![Code Metrics](dodatak_izvjestaju/Nermin_Hajradinović/CodeMetrics1.PNG)*
 **Raspisane putanje u kontrolnom grafu:**
 
 Na osnovu nacrtanog kontrolnog grafa (sa $N = 24$ čvora, $E = 33$ grane i ciklomatskom kompleksnošću $V(G) = 11$), teoretski postoji **11 nezavisnih baznih putanja**, od kojih je **6 logički izvodljivo** (jer se ista promjenljiva `deviceType` ispituje dva puta u metodi — prvi put u čvorovima `2, 4, 6` za dohvatanje liste uređaja, a drugi put u čvorovima `15, 17, 19` za izračun cijene po satu).
@@ -76,7 +76,7 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 * **1 putanja sa `Count == 0` i `brojZauzetih >= Count` odvojeno:** uslov `uredjajIds.Count == 0` (čvor `10`) koristi *short-circuit* operator `||`, a i kada je lista prazna `brojZauzetih` je uvijek `0`, pa grana `10→11` nikada ne može biti *false* dok je `Count == 0`.
 
 ### 1.3. Diskusija kvaliteta koda
-**Kratka analiza (maksimalno 3 rečenice):** Dobijena ciklomatska kompleksnost ($V(G) = 11$ ručno, odnosno $15$ u IDE alatu) svrstava metodu u zonu umjerenog rizika iznad preporučene granice od $10$, što direktno smanjuje testabilnost jer zahtijeva veliki broj testnih slučajeva za pokrivanje svih grana. Glavni uzrok ovakve kompleksnosti i nižeg indeksa održivosti ($MI = 41$, uz visok *Class Coupling* od $24$) jeste kršenje principa jedinstvene odgovornosti (SRP) i duplirana `if / else if` logika za provjeru `deviceType`, što dodatno stvara neizvodljive putanje i suvišan uslov u kodu. Zbog navedenog je metodu potrebno optimizovati i refaktorisati izdvajanjem poslovne logike u zasebne servisne metode kako bi se poboljšala čitljivost, održivost i jednostavnost jediničnog testiranja.
+*Kratka analiza (maksimalno 3 rečenice):* Dobijena ciklomatska kompleksnost ($V(G) = 11$ ručno, odnosno $15$ u IDE alatu) svrstava metodu u zonu umjerenog rizika iznad preporučene granice od $10$, što direktno smanjuje testabilnost jer zahtijeva veliki broj testnih slučajeva za pokrivanje svih grana. Glavni uzrok ovakve kompleksnosti i nižeg indeksa održivosti ($MI = 41$, uz visok *Class Coupling* od $24$) jeste kršenje principa jedinstvene odgovornosti (SRP) i duplirana `if / else if` logika za provjeru `deviceType`, što dodatno stvara neizvodljive putanje i suvišan uslov u kodu. Zbog navedenog je metodu potrebno optimizovati i refaktorisati izdvajanjem poslovne logike u zasebne servisne metode kako bi se poboljšala čitljivost, održivost i jednostavnost jediničnog testiranja.
 ---
 
 ## 2. White-box testiranje
@@ -112,8 +112,8 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `![alt text](image-1.png)`
-  `![alt text](image-2.png)`
+  `![Testovi](dodatak_izvjestaju/Nermin_Hajradinović/Testovi2.jpg)`
+  `![Pokrivenost](dodatak_izvjestaju/Nermin_Hajradinović/Pokrivenost2.jpg)`
 
 ---
 
