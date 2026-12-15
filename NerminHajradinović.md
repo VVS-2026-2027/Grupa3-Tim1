@@ -112,8 +112,8 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `![Testovi](dodatak_izvjestaju/Nermin_Hajradinović/Testovi2.jpg)`
-  `![Pokrivenost](dodatak_izvjestaju/Nermin_Hajradinović/Pokrivenost2.jpg)`
+  ![Testovi](dodatak_izvjestaju/Nermin_Hajradinović/Testovi2.jpg)
+  ![Pokrivenost](dodatak_izvjestaju/Nermin_Hajradinović/Pokrivenost2.jpg)
 
 ---
 
