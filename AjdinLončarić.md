@@ -24,7 +24,7 @@ Nije potrebno proširivati metodu, jer je ručno izračunata ciklomatska komplek
 
 | Metrika | Ručni proračun | Rezultat IDE alata (Code Metrics) | Napomena / Razlika |
 | :--- | :---: | :---: | :--- |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[21]` | `[31]` | `[IDE (Roslyn) broji i ?? (+1) te && unutar lambde, dok klasični McCabe ručno broji samo odluke u toku kontrole (21).]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[21]` | `[31]` | `[IDE (Roslyn) broji i logičke operatore unutar lambdi: `\|\|` pri traženju korisnika (+1) i po tri && u provjeri zauzetosti za PC, PlayStation i XBox (+9), pa je 21 + 10 = 31.]` |
 | **Broj linija koda (LOC)** | - | `[174 (Source) / 70 (Executable)]` | - |
 | **Indeks održavanja (MI)** | - | `[31]` | - |
 | **Dubina nasljeđivanja / Coupling** | - | `[33]` | - |
@@ -67,31 +67,62 @@ Putanja kroz graf nije konačna (petlje 10, 13, 18, 23), pa se koristi **bazni s
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `[5c5a49c]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
 | :--- | :---: | :--- | :---: |
-| **Statement coverage** | `[Da/Ne]` | `[npr. /]` |  
-| **Branch (Decision) coverage** | `[Da/Ne]` | `[npr. /]` |  |
-| **Condition coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **MCDC coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Loop coverage** | `[Da/Ne]` | `[npr. Nema petlji]` | |
-| **Data flow coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Path coverage** | `[Da/Ne]` | `[npr. Beskonačan broj puteva zbog petlje]` |  |
+| **Statement coverage** | `Da` | `Primijenjeno. Tri continue naredbe iza !postojiUredjaj su nedostižne, pa su pokrivene sve izvodljive naredbe, a ne 100% svih.` | `TC03_SretniPut_PC_BezLoyalty`, `TC10_PlayStation_Uspjeh`, `TC11_XBox_Uspjeh`, `TC01_KorisnikNePostoji_VracaGresku`, `TC06_MCDC_50Bodova_PopustPrimijenjen`, `TC07_...`, `TC08_...` |
+| **Branch (Decision) coverage** | `Da` | `Primijenjeno. Grane 14→13, 19→18 i 24→23 su neizvodljive (svaki PC/PlayStation/XBox je nasljeđivanjem uvijek i u tabeli Uredjaj), pa je maksimalna pokrivenost svih grana 100% izvodljivih grana, a ne 100% svih.` | `TC01`, `TC03`–`TC12`, `TC14`, `TC15`, `TC28`–`TC31` |
+| **Condition coverage** | `Da` | `Primijenjeno na uslov loyalty (A && B) i uslov zauzetosti (4 uslova u lambdi).` | `TC04`, `TC05`, `TC06`, `TC02` (drugi operand `\|\|`), `TC17`, `TC18`, `TC19`, `TC20`, `TC21` |
+| **MCDC coverage** | `Da` | `Primijenjeno na uslov loyalty != null && loyaltyPointsToUse >= 50 (3 testa za N+1 = 3).` | `TC04_MCDC_...`, `TC05_MCDC_...`, `TC06_MCDC_...` |
+| **Loop coverage** | `Da` | `Petlje po satima (0 izvršavanja nemoguće – Split vraća ≥1 element; 1, 2, više iteracija) i po uređajima (0, 1, 2, više iteracija).` | `TC09`, `TC32`, `TC22`, `TC23`, `TC13`, `TC14`, `TC15`, `TC16`, `TC28`–`TC31` |
+| **Data flow coverage** | `Da` | `Primijenjeno za varijable loyaltyPointsToUse, loyaltyDiscount, finalPrice i slobodanUredjajId (def-use parovi).` | `TC06`, `TC07`, `TC08`, `TC22`, `TC24`, `TC25`, `TC26`, `TC27` |
+| **Path coverage** | `Ne` | `Beskonačan broj puteva zbog petlji; umjesto toga pokrivena metoda baznih putanja (17 od 21 izvodljivo, vidjeti 1.2).` | `TC32`, `TC24`, `TC25` (+ svi testovi sretnog puta) |
+
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
 | ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `NazivTesta_1` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 4 -> 8]` |
-| **TC-02** | `NazivTesta_2` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 3 -> 5 -> 8]` |
-| **TC-03** | `[...]` | `[...]` | `[...]` | `[...]` |
+| **TC-01** | `TC01_KorisnikNePostoji_VracaGresku` | korisnika nema; (S,"10","PC","Kartica",10,0) | redirect `UserCreate`, `TempData["Greska"]`, nema rezervacija | 1 → 2 |
+| **TC-02** | `TC02_KorisnikPronadjenSamoPoEmailu_Uspjeh` | Id iz claim-a netačan, email tačan; (S,"10","PC",..,10,0) | redirect `Home/Index`, rezervacija za korisnika | 1 → 3 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 27 → 29 → 10 → 30 |
+| **TC-03** | `TC03_SretniPut_PC_BezLoyalty` | (S,"10","PC","Kartica",10,0) | rezervacija 10–11h, `Placanje.Iznos`=10 | 1 → 3 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 27 → 29 → 10 → 30 |
+| **TC-04** | `TC04_MCDC_LoyaltyNull_BodoviSeIgnorisu` | nema loyalty zapisa; (S,"10","PC",..,10,100) | `Iznos`=10 | 1 → 3 → 10 → … → 30 |
+| **TC-05** | `TC05_MCDC_49Bodova_BezPopusta` | loyalty 200; (…,10,49) | bodovi ostaju 200, `Iznos`=10 | 1 → 3 → 4 → 10 → 11 → … → 30 |
+| **TC-06** | `TC06_MCDC_50Bodova_PopustPrimijenjen` | loyalty 200; (…,10,50) | bodovi 150, `Iznos`=9.0 | 1 → 3 → 4 → 5 → 7 → 9 → 10 → … → 30 |
+| **TC-07** | `TC07_TrazenoViseBodovaNegoImaKorisnik_Ogranicenje` | loyalty 80; (…,10,100) | bodovi 0, `Iznos`=8.4 | 1 → 3 → 4 → 5 → 6 → 7 → 9 → 10 → … → 30 |
+| **TC-08** | `TC08_PopustVeciOdCijene_OgranicenNaCijenu` | loyalty 1000; (…,4,500) | bodovi 800, `Iznos`=0 | 1 → 3 → 4 → 5 → 7 → 8 → 9 → 10 → … → 30 |
+| **TC-09** | `TC09_SamoProsliSat_NistaSeNeRezervise` | (J,"10","PC",..,10,0) | uspjeh, 0 rezervacija i 0 plaćanja | 1 → 3 → 10 → 11 → 10 → 30 |
+| **TC-10** | `TC10_PlayStation_Uspjeh` | (S,"10","PlayStation","Gotovina",12,0) | rezervacija PlayStation-a | 12 → 17 → 18 → 19 → 20 → 21 → 27 → 29 |
+| **TC-11** | `TC11_XBox_Uspjeh` | (S,"10","XBox",..,12,0) | rezervacija XBox-a | 17 → 22 → 23 → 24 → 25 → 26 → 27 → 29 |
+| **TC-12** | `TC12_NepoznatTipUredjaja_Greska` | (S,"10","Laptop",..,10,0) | greška `UserCreate` | 12 → 17 → 22 → 27 → 28 |
+| **TC-13** | `TC13_Petlja_NulaUredjaja_Greska` | u bazi samo PlayStation; tip "PC" | greška | 12 → 13 → 27 → 28 |
+| **TC-14** | `TC14_Petlja_PrviZauzet_BiraDrugi` | 2 PC, prvi zauzet u 10h | bira se drugi PC | 13 → 14 → 15 → 13 → 14 → 15 → 16 → 27 → 29 |
+| **TC-15** | `TC15_Petlja_SviZauzeti_Greska` | 3 PC, svi zauzeti | greška | 13 → 14 → 15 → 13 → … → 13 → 27 → 28 |
+| **TC-16** | `TC16_Petlja_ViseIteracija_PrekidNaZadnjem` | 5 PC, prva 4 zauzeta | bira se peti | petlja 13–15 izvršena 5 puta, 16 |
+| **TC-17** | `TC17_Zauzetost_NeaktivnaRezervacijaNeBlokira` | preklapajuća rezervacija status Otkazana | uređaj se rezerviše | 15 (Status ≠ Aktivna) → 16 |
+| **TC-18** | `TC18_Zauzetost_ZauzetDrugiUredjaj_PrviSeBira` | 2 PC, zauzet samo drugi | bira se prvi | 15 (UredjajId ≠ id) → 16 |
+| **TC-19** | `TC19_Zauzetost_GranicaPostojecaZavrsavaKadNovaPocinje` | postojeća 9–10h, nova 10–11h | slobodno, rezervacija uspije | 15 (VrijemeDo > vrijemeOd = false) → 16 |
+| **TC-20** | `TC20_Zauzetost_GranicaPostojecaPocinjeKadNovaZavrsava` | postojeća 11–12h, nova 10–11h | slobodno | 15 (VrijemeOd < vrijemeDo = false) → 16 |
+| **TC-21** | `TC21_Zauzetost_DjelimicnoPreklapanje_Zauzet` | postojeća 10:30–11:30, nova 10–11h | greška | 15 (sva 4 uslova true) → 13 → 27 → 28 |
+| **TC-22** | `TC22_Petlja_DvaSata_IznosPodijeljen` | (S,"10,11","PC",..,10,0) | 2 rezervacije, 2 plaćanja po 5 | … 29 → 10 → 11 → … → 29 → 10 → 30 |
+| **TC-23** | `TC23_Petlja_TriSata` | (S,"10,11,12","PC",..,9,0) | 3 rezervacije, svako plaćanje 3 | petlja 10 izvršena 3 puta |
+| **TC-24** | `TC24_Putanja_ProsliPaBuduci_IznosDijeliSaSvimSatima` | (danas,"0,24","PC",..,10,0) | 1 rezervacija, `Iznos`=5 (dijeli se sa 2 iako je 1 sat preskočen) | 10 → 11 → 10 → 11 → 12 → 13 → … → 29 → 10 → 30 |
+| **TC-25** | `TC25_DjelimicanNeuspjeh_RezervacijaSpremljenaPlacanjeNije` | loyalty 200, 11h zauzet; (S,"10,11","PC",..,10,50) | greška, 1 rezervacija u bazi, 0 plaćanja, bodovi 150 | 1 → 3 → 4 → 5 → 7 → 9 → 10 → 11 → … → 29 → 10 → 11 → 12 → 13 → 14 → 15 → 13 → 27 → 28 |
+| **TC-26** | `TC26_NeispravanFormatSati_FormatException` | sati = "abc" | `FormatException` | 1 → 3 (izuzetak u `int.Parse`) |
+| **TC-27** | `TC27_NullSati_NullReferenceException` | sati = `null` | `NullReferenceException` | 1 → 3 (izuzetak u `Split`) |
+| **TC-28** | `TC28_PlayStation_PrviZauzet_BiraDrugi` | 2 PlayStation-a, prvi zauzet | bira se drugi | 17 → 18 → 19 → 20 → 18 → 19 → 20 → 21 → 27 → 29 |
+| **TC-29** | `TC29_XBox_PrviZauzet_BiraDrugi` | 2 XBox-a, prvi zauzet | bira se drugi | 22 → 23 → 24 → 25 → 23 → 24 → 25 → 26 → 27 → 29 |
+| **TC-30** | `TC30_PlayStation_NemaUredjaja_Greska` | samo PC u bazi; tip "PlayStation" | greška | 17 → 18 → 27 → 28 |
+| **TC-31** | `TC31_XBox_SviZauzeti_Greska` | 1 XBox, zauzet | greška | 22 → 23 → 24 → 25 → 23 → 27 → 28 |
+| **TC-32** | `TC32_DvaProsliSata_NistaSeNeRezervise` | (J,"10,11","PC",..,10,0) | uspjeh, ništa se ne rezerviše | 1 → 3 → 10 → 11 → 10 → 11 → 10 → 30 |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
+    ![Testovi](dodatak_izvjestaju/Ajdin_Lončarić/test_runner.png)
+    ![Pokrivenost](dodatak_izvjestaju/Ajdin_Lončarić/code_coverage.png)
 
 ---
 
