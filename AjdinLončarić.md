@@ -147,26 +147,30 @@ Putanja kroz graf nije konačna (petlje 10, 13, 18, 23), pa se koristi **bazni s
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `[cef29e0]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | Extract Method | Routine Level: *Extract a routine* | Predugačka metoda `ConfirmPayment` razbijena je na pet manjih metoda sa jasnim imenima (`NadjiPrijavljenogKorisnikaAsync`, `ParsirajSate`, `PrimijeniLoyaltyPopust`, `PronadjiSlobodanUredjajIdAsync`, `SacuvajRezervacijuAsync`), pa glavna metoda `ConfirmPayment4` sada samo pregledno poziva te korake jedan za drugim. |
+| **2.** | Replace Magic Number | Data Level: *Replace a magic number with a named constant* | Umjesto da u kodu stoje "goli" brojevi i tekstovi (`50` i poruke o greškama) čije značenje nije odmah jasno, uvedene su konstante sa opisnim imenima (`PointsPerKM`, `MinLoyaltyPointsToUse`, `PorukaKorisnikNijePronadjen`, `PorukaNemaSlobodnogUredjaja`). |
+| **3.** | Combine Similar Routines | Routine Level: *Combine similar routines by parameterizing them* | Umjesto tri skoro identična dijela koda za `PC`, `PlayStation` i `XBox`, napravljena je jedna zajednička metoda `UcitajIdeveUredjajaAsync(deviceType)` koja prima tip uređaja kao parametar. |
+| **4.** | Use Local Variable  | Data Level: *Use a local variable for local purposes rather than a parameter* | U metodi `PrimijeniLoyaltyPopust` više se ne mijenja direktno ulazni parametar `loyaltyPointsToUse`, već je napravljena posebna lokalna varijabla `bodoviZaIskoristiti` za računanje unutar metode. |
+| **5.** | Decompose Boolean Expression / Return Early | Statement Level: *Decompose a boolean expression* i *Return as soon as you know the answer instead of assigning a return value within nested if-then-else statements* | Složeni `if` uslovi i duboko uvučeni `if-else` blokovi su pojednostavljeni tako da metoda odmah vraća rezultat ili grešku čim zna ishod (`return 0` i `Math.Min`), bez nepotrebnog grananja. |
+| **6.** | Extract Method (ponovljen kod) | Statement Level: *Consolidate fragments that are duplicated within different parts of a conditional* | Dvije iste linije koda koje su se ponavljale u više `if` grana (`TempData["Greska"]` i `RedirectToAction`) izvučene su u jednu zajedničku pomoćnu metodu `PrijaviGresku`. |
+| **7.** | Replace Expression with Routine / Intermediate Variable | Data Level: *Replace an expression with a routine* i *Introduce an intermediate variable* | Izraz `finalPrice / sati.Count` koji se ponavljao spašen je u posebnu varijablu `iznosPoSatu` sa jasnim nazivom, a provjera zauzetih uređaja je izdvojena u zasebnu metodu kako se isti upit ne bi ponavljao. |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[16]` | `[5]` | `[-11]` |
+| **Broj linija koda (LOC executable)** | `[50]` | `[18]` | `[-32]` |
+| **Indeks održavanja (MI)** | `[37]` | `[53]` | `[+16]` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+  ![Metrike nakon refaktoringa](dodatak_izvjestaju/Ajdin_Lončarić/Finalno_stanje_CodeMetrics.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** `[Refaktoring nije mijenjao vanjsko ponašanje (svih 32 testa prolazi nad ConfirmPayment4), ali je kompleksnost glavne metode pala sa 16 na 5 jer je logika razdvojena u male metode sa jednom odgovornošću. Zbog toga je MI porastao, a svaka izdvojena metoda se može testirati i razumjeti zasebno. Zbirna kompleksnost svih metoda ostaje slična, jer refaktoring raspoređuje, a ne briše grananja.]`
