@@ -197,5 +197,179 @@ namespace Aplikacija.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        // 
+        // FAZA 2 - CODE TUNING: ELIMINACIJA REDUNDANTNIH IZRAZA + UNAPRIJED IZRAČUNATI REZULTATI
+        //          (Predavanje 8-1: tuning izraza; minimiziranje rada unutar petlje)
+        //  a) Uklonjena provjera Uredjaj.AnyAsync(u => u.Id == pc.Id): svaki PC/PlayStation/XBox je
+        //     naslijeđen iz Uredjaj, pa je rezultat UVIJEK true (mrtva grana, dodatni upit po uređaju).
+        //  b) finalPrice / sati.Count računa se jednom (ne u svakoj iteraciji).
+        //  c) DateTime.Now se čita jednom prije petlje (invarijanta petlje).
+        // 
+        [NonAction]
+        public async Task<IActionResult> ConfirmPayment2(
+            DateTime datum,
+            string selectedHours,
+            string deviceType,
+            string paymentMethod,
+            double totalPrice,
+            int loyaltyPointsToUse)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var korisnik = await _context.Korisnik
+                .FirstOrDefaultAsync(k => k.Id == identityUserId || k.Email == User.Identity.Name);
+
+            if (korisnik == null)
+            {
+                TempData["Greska"] = "User was not found in the database.";
+                return RedirectToAction("UserCreate");
+            }
+
+            var userId = korisnik.Id;
+
+            var sati = selectedHours
+                .Split(',')
+                .Select(int.Parse)
+                .ToList();
+
+            int pointsPerKM = 50;
+
+            var loyalty = await _context.LoyaltyProgram
+                .FirstOrDefaultAsync(l => l.KorisnikId == userId);
+
+            double loyaltyDiscount = 0;
+
+            if (loyalty != null && loyaltyPointsToUse >= 50)
+            {
+                if (loyaltyPointsToUse > loyalty.UkupniBodovi)
+                {
+                    loyaltyPointsToUse = loyalty.UkupniBodovi;
+                }
+
+                loyaltyDiscount = loyaltyPointsToUse / (double)pointsPerKM;
+
+                if (loyaltyDiscount > totalPrice)
+                {
+                    loyaltyDiscount = totalPrice;
+                    loyaltyPointsToUse = (int)(loyaltyDiscount * pointsPerKM);
+                }
+
+                loyalty.UkupniBodovi -= loyaltyPointsToUse;
+                _context.LoyaltyProgram.Update(loyalty);
+            }
+
+            double finalPrice = totalPrice - loyaltyDiscount;
+
+            // TUNING: unaprijed izračunato (izvan petlje)
+            double iznosPoSatu = finalPrice / sati.Count;
+            DateTime sada = DateTime.Now;
+
+            List<PC> pcList = null;
+            List<PlayStation> psList = null;
+            List<XBox> xboxList = null;
+
+            foreach (int sat in sati)
+            {
+                DateTime vrijemeOd = datum.Date.AddHours(sat);
+                DateTime vrijemeDo = vrijemeOd.AddHours(1);
+
+                if (vrijemeOd <= sada)
+                    continue;
+
+                int slobodanUredjajId = 0;
+
+                if (deviceType == "PC")
+                {
+                    pcList ??= await _context.PC.ToListAsync();
+
+                    foreach (var pc in pcList)
+                    {
+                        bool zauzet = await _context.Rezervacija.AnyAsync(r =>
+                            r.Status == StatusRezervacije.Aktivna &&
+                            r.UredjajId == pc.Id &&
+                            r.VrijemeOd < vrijemeDo &&
+                            r.VrijemeDo > vrijemeOd);
+
+                        if (!zauzet)
+                        {
+                            slobodanUredjajId = pc.Id;
+                            break;
+                        }
+                    }
+                }
+                else if (deviceType == "PlayStation")
+                {
+                    psList ??= await _context.PlayStation.ToListAsync();
+
+                    foreach (var ps in psList)
+                    {
+                        bool zauzet = await _context.Rezervacija.AnyAsync(r =>
+                            r.Status == StatusRezervacije.Aktivna &&
+                            r.UredjajId == ps.Id &&
+                            r.VrijemeOd < vrijemeDo &&
+                            r.VrijemeDo > vrijemeOd);
+
+                        if (!zauzet)
+                        {
+                            slobodanUredjajId = ps.Id;
+                            break;
+                        }
+                    }
+                }
+                else if (deviceType == "XBox")
+                {
+                    xboxList ??= await _context.XBox.ToListAsync();
+
+                    foreach (var xbox in xboxList)
+                    {
+                        bool zauzet = await _context.Rezervacija.AnyAsync(r =>
+                            r.Status == StatusRezervacije.Aktivna &&
+                            r.UredjajId == xbox.Id &&
+                            r.VrijemeOd < vrijemeDo &&
+                            r.VrijemeDo > vrijemeOd);
+
+                        if (!zauzet)
+                        {
+                            slobodanUredjajId = xbox.Id;
+                            break;
+                        }
+                    }
+                }
+
+                if (slobodanUredjajId == 0)
+                {
+                    TempData["Greska"] = "No available device was found for the selected time.";
+                    return RedirectToAction("UserCreate");
+                }
+
+                var rezervacija = new Rezervacija
+                {
+                    VrijemeOd = vrijemeOd,
+                    VrijemeDo = vrijemeDo,
+                    KorisnikId = userId,
+                    Status = StatusRezervacije.Aktivna,
+                    UredjajId = slobodanUredjajId
+                };
+
+                _context.Rezervacija.Add(rezervacija);
+                await _context.SaveChangesAsync();
+
+                var placanje = new Placanje
+                {
+                    Iznos = iznosPoSatu,
+                    MetodaPlacanja = paymentMethod,
+                    DatumPlacanja = DateTime.Now,
+                    KorisnikId = userId,
+                    RezervacijaId = rezervacija.Id
+                };
+
+                _context.Placanje.Add(placanje);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index", "Home");
+        }
+
     }
 }

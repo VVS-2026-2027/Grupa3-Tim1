@@ -604,4 +604,12 @@ namespace Aplikacija.Tests.ConfirmPaymentTestovi
         protected override Task<IActionResult> Pokreni(RezervacijaController c, DateTime d, string s, string t, string m, double p, int b)
             => c.ConfirmPayment1(d, s, t, m, p, b);
     }
+
+    /// <summary>Faza 2 - eliminacija redundantnih izraza + izdvajanje invarijanti iz petlje.</summary>
+    [TestClass]
+    public class ConfirmPayment2Tests : ConfirmPaymentWhiteBoxTests
+    {
+        protected override Task<IActionResult> Pokreni(RezervacijaController c, DateTime d, string s, string t, string m, double p, int b)
+            => c.ConfirmPayment2(d, s, t, m, p, b);
+    }
 }

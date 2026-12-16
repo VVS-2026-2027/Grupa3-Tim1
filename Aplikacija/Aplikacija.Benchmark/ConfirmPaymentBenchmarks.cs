@@ -38,5 +38,8 @@ namespace Aplikacija.Benchmark
 
         [Benchmark(Description = "1 - kesiranje + lazy")]
         public Task<IActionResult> Faza1() => _env.Controller.ConfirmPayment1(Datum, "10,11,12,13", "PC", "Kartica", 40, 100);
+
+        [Benchmark(Description = "2 - redundantni izrazi")]
+        public Task<IActionResult> Faza2() => _env.Controller.ConfirmPayment2(Datum, "10,11,12,13", "PC", "Kartica", 40, 100);
     }
 }
