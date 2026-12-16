@@ -596,4 +596,12 @@ namespace Aplikacija.Tests.ConfirmPaymentTestovi
         protected override Task<IActionResult> Pokreni(RezervacijaController c, DateTime d, string s, string t, string m, double p, int b)
             => c.ConfirmPayment(d, s, t, m, p, b);
     }
+
+    /// <summary>Faza 1 - keširanje + lazy evaluacija.</summary>
+    [TestClass]
+    public class ConfirmPayment1Tests : ConfirmPaymentWhiteBoxTests
+    {
+        protected override Task<IActionResult> Pokreni(RezervacijaController c, DateTime d, string s, string t, string m, double p, int b)
+            => c.ConfirmPayment1(d, s, t, m, p, b);
+    }
 }

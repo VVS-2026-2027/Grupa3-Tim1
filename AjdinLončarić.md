@@ -135,7 +135,7 @@ Putanja kroz graf nije konačna (petlje 10, 13, 18, 23), pa se koristi **bazni s
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `[31c78f0]` | Početno stanje metode | `[5.215 ms]` | `[584.58 KB]` | `[31]` | `[31]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **1. Keširanje podataka + lazy evaluacija** | `[1c5fc5c]` | Liste uređaja (`PC`/`PlayStation`/`XBox`) se učitavaju iz baze tek kad zatrebaju i pamte se (`??=`) umjesto da se učitavaju u svakoj iteraciji petlje po satima (`ConfirmPayment1`). | `[4.765 ms]` | `[571.28 KB]` | `[31]` | `[31]` |
 | **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 | **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
 
