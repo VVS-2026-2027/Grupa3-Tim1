@@ -140,8 +140,8 @@ Putanja kroz graf nije konačna (petlje 10, 13, 18, 23), pa se koristi **bazni s
 | **3. Unswitching petlje + lookup** | `[3694bdc]` | `[Odluka o tipu uređaja se donosi jednom prije petlje (jedna lista Id-eva umjesto tri duplirane petlje), a jedan upit po satu vraća skup zauzetih uređaja umjesto jednog upita po uređaju (`ConfirmPayment3`).]` | `[2.220 ms]` | `[207.42 KB]` | `[16]` | `[37]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `[91f1822]`
+ **Kratka analiza (maksimalno 4 rečenice):** `[Keširanje je smanjilo broj upita nad tabelom uređaja, dok su uklanjanje redundantnog upita i unswitching najviše ubrzali izvršavanje (vrijeme je palo sa 5.215 ms na 2.220 ms, odnosno za 57.4%) jer se broj upita za provjeru zauzetosti po satu sveo na 1 umjesto $2 \cdot k$ ($k$ = broj provjerenih uređaja). Alocirana memorija se smanjila za 64.5% (sa 584.58 KB na 207.42 KB) jer se umjesto ponovljenog učitavanja kompletnih entiteta i izvršavanja većeg broja EF Core upita dohvata samo jedna lista identifikatora. McCabe kompleksnost je pala sa 31 na 28 uklanjanjem tri suvišne provjere postojanja uređaja, a zatim na 16 nakon što su tri duplirane petlje spojene u jednu (unswitching), čime je eliminisana redundantna logika grananja. Indeks održavanja (MI) je porastao sa 31 na 37 jer je metoda postala znatno kraća, linearnija i preglednija.]`
 
 ---
 
