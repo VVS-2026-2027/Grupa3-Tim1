@@ -135,9 +135,9 @@ Putanja kroz graf nije konačna (petlje 10, 13, 18, 23), pa se koristi **bazni s
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `[31c78f0]` | `[Početno stanje metode]` | `[5.215 ms]` | `[584.58 KB]` | `[31]` | `[31]` |
-| **1. Keširanje podataka + lazy evaluacija** | `[1c5fc5c]` | `[Liste uređaja (`PC`/`PlayStation`/`XBox`) se učitavaju iz baze tek kad zatrebaju i pamte se (`??=`) umjesto da se učitavaju u svakoj iteraciji petlje po satima (`ConfirmPayment1`).]` | `[4.765 ms]` | `[571.28 KB]` | `[31]` | `[31]` |
-| **2. Eliminacija redundantnih izraza + izdvajanje invarijanti iz petlje** | `[9e5c7b3]` | `[Uklonjen uvijek istinit upit `Uredjaj.AnyAsync(u => u.Id == ...)` po uređaju, a `finalPrice / sati.Count` i `DateTime.Now` se računaju jednom izvan petlje (`ConfirmPayment2`).]` | `[3.328 ms]` | `[392.63 KB]` | `[31]` | `[31]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **1. Keširanje podataka + lazy evaluacija** | `[1c5fc5c]` | `[Liste uređaja (`PC`/`PlayStation`/`XBox`) se učitavaju iz baze tek kad zatrebaju i pamte se (`??=`) umjesto da se učitavaju u svakoj iteraciji petlje po satima (`ConfirmPayment1`).]` | `[4.765 ms]` | `[571.28 KB]` | `[31]` | `[30]` |
+| **2. Eliminacija redundantnih izraza + izdvajanje invarijanti iz petlje** | `[9e5c7b3]` | `[Uklonjen uvijek istinit upit `Uredjaj.AnyAsync(u => u.Id == ...)` po uređaju, a `finalPrice / sati.Count` i `DateTime.Now` se računaju jednom izvan petlje (`ConfirmPayment2`).]` | `[3.328 ms]` | `[392.63 KB]` | `[28]` | `[32]` |
+| **3. Unswitching petlje + lookup** | `[3694bdc]` | `[Odluka o tipu uređaja se donosi jednom prije petlje (jedna lista Id-eva umjesto tri duplirane petlje), a jedan upit po satu vraća skup zauzetih uređaja umjesto jednog upita po uređaju (`ConfirmPayment3`).]` | `[2.220 ms]` | `[207.42 KB]` | `[16]` | `[37]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`

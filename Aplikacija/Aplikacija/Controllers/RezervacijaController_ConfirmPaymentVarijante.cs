@@ -371,5 +371,138 @@ namespace Aplikacija.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        // 
+        // FAZA 3 - CODE TUNING: UNSWITCHING + LOOKUP (smanjenje broja upita u petlji)
+        //          (Predavanje 8-1: tuning petlji - unswitching; minimiziranje rada unutar petlje)
+        //  a) Grananje po deviceType ne zavisi od indeksa petlje -> izvučeno IZVAN petlje po satima
+        //     (unswitching): tri duplirane petlje zamijenjene jednom listom Id-eva uređaja.
+        //  b) Umjesto jednog AnyAsync upita PO UREĐAJU, jedan upit PO SATU vraća skup zauzetih Id-eva,
+        //     a slobodan uređaj se traži u memoriji (lookup).
+        //  Redoslijed biranja uređaja (prvi slobodan po redoslijedu) ostaje isti.
+        // 
+        [NonAction]
+        public async Task<IActionResult> ConfirmPayment3(
+            DateTime datum,
+            string selectedHours,
+            string deviceType,
+            string paymentMethod,
+            double totalPrice,
+            int loyaltyPointsToUse)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var korisnik = await _context.Korisnik
+                .FirstOrDefaultAsync(k => k.Id == identityUserId || k.Email == User.Identity.Name);
+
+            if (korisnik == null)
+            {
+                TempData["Greska"] = "User was not found in the database.";
+                return RedirectToAction("UserCreate");
+            }
+
+            var userId = korisnik.Id;
+
+            var sati = selectedHours
+                .Split(',')
+                .Select(int.Parse)
+                .ToList();
+
+            int pointsPerKM = 50;
+
+            var loyalty = await _context.LoyaltyProgram
+                .FirstOrDefaultAsync(l => l.KorisnikId == userId);
+
+            double loyaltyDiscount = 0;
+
+            if (loyalty != null && loyaltyPointsToUse >= 50)
+            {
+                if (loyaltyPointsToUse > loyalty.UkupniBodovi)
+                {
+                    loyaltyPointsToUse = loyalty.UkupniBodovi;
+                }
+
+                loyaltyDiscount = loyaltyPointsToUse / (double)pointsPerKM;
+
+                if (loyaltyDiscount > totalPrice)
+                {
+                    loyaltyDiscount = totalPrice;
+                    loyaltyPointsToUse = (int)(loyaltyDiscount * pointsPerKM);
+                }
+
+                loyalty.UkupniBodovi -= loyaltyPointsToUse;
+                _context.LoyaltyProgram.Update(loyalty);
+            }
+
+            double finalPrice = totalPrice - loyaltyDiscount;
+
+            double iznosPoSatu = finalPrice / sati.Count;
+            DateTime sada = DateTime.Now;
+
+            // TUNING (unswitching): odluka o tipu uređaja se donosi JEDNOM, prije petlje
+            List<int> uredjajIds;
+
+            if (deviceType == "PC")
+                uredjajIds = await _context.PC.Select(x => x.Id).ToListAsync();
+            else if (deviceType == "PlayStation")
+                uredjajIds = await _context.PlayStation.Select(x => x.Id).ToListAsync();
+            else if (deviceType == "XBox")
+                uredjajIds = await _context.XBox.Select(x => x.Id).ToListAsync();
+            else
+                uredjajIds = new List<int>();
+
+            foreach (int sat in sati)
+            {
+                DateTime vrijemeOd = datum.Date.AddHours(sat);
+                DateTime vrijemeDo = vrijemeOd.AddHours(1);
+
+                if (vrijemeOd <= sada)
+                    continue;
+
+                // TUNING (lookup): jedan upit po satu umjesto jednog upita po uređaju
+                var zauzetiIds = await _context.Rezervacija
+                    .Where(r => r.Status == StatusRezervacije.Aktivna &&
+                                uredjajIds.Contains(r.UredjajId) &&
+                                r.VrijemeOd < vrijemeDo &&
+                                r.VrijemeDo > vrijemeOd)
+                    .Select(r => r.UredjajId)
+                    .ToListAsync();
+
+                int slobodanUredjajId = uredjajIds.FirstOrDefault(id => !zauzetiIds.Contains(id));
+
+                if (slobodanUredjajId == 0)
+                {
+                    TempData["Greska"] = "No available device was found for the selected time.";
+                    return RedirectToAction("UserCreate");
+                }
+
+                var rezervacija = new Rezervacija
+                {
+                    VrijemeOd = vrijemeOd,
+                    VrijemeDo = vrijemeDo,
+                    KorisnikId = userId,
+                    Status = StatusRezervacije.Aktivna,
+                    UredjajId = slobodanUredjajId
+                };
+
+                _context.Rezervacija.Add(rezervacija);
+                await _context.SaveChangesAsync();
+
+                var placanje = new Placanje
+                {
+                    Iznos = iznosPoSatu,
+                    MetodaPlacanja = paymentMethod,
+                    DatumPlacanja = DateTime.Now,
+                    KorisnikId = userId,
+                    RezervacijaId = rezervacija.Id
+                };
+
+                _context.Placanje.Add(placanje);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index", "Home");
+        }
+
     }
 }

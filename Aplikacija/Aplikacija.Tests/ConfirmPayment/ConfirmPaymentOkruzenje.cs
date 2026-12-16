@@ -12,11 +12,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Aplikacija.Tests.ConfirmPaymentTestovi
 {
-    /// <summary>
+    ///
     /// Pomoćna klasa: svaki test dobija SVOJU praznu InMemory bazu (jedinstveno ime = Guid),
     /// kontroler sa prijavljenim korisnikom i TempData rječnikom.
     /// Sva imena svojstava modela su preuzeta iz inicijalizatora objekata u kontrolerima.
-    /// </summary>
+    /// 
     public sealed class ConfirmPaymentOkruzenje : IDisposable
     {
         public const string UserId = "user-1";
@@ -43,7 +43,7 @@ namespace Aplikacija.Tests.ConfirmPaymentTestovi
                 DodajKorisnika(UserId, UserEmail);
         }
 
-        /// <summary>Novi kontekst nad ISTOM bazom - za provjeru da je nešto zaista SPREMLJENO u bazu.</summary>
+        /// Novi kontekst nad ISTOM bazom - za provjeru da je nešto zaista SPREMLJENO u bazu.
         public ApplicationDbContext NoviKontekst() => new ApplicationDbContext(_options);
 
         private static RezervacijaController NapraviKontroler(ApplicationDbContext ctx, string claimId, string claimName)
@@ -133,10 +133,10 @@ namespace Aplikacija.Tests.ConfirmPaymentTestovi
 
         //  datumi 
 
-        /// <summary>Sutra 00:00 - svi sati tog dana su sigurno u budućnosti.</summary>
+        /// Sutra 00:00 - svi sati tog dana su sigurno u budućnosti.
         public static DateTime Sutra => DateTime.Today.AddDays(1);
 
-        /// <summary>Jučer 00:00 - svi sati tog dana su sigurno u prošlosti.</summary>
+        /// Jučer 00:00 - svi sati tog dana su sigurno u prošlosti.
         public static DateTime Jucer => DateTime.Today.AddDays(-1);
 
         public void Dispose() => Ctx.Dispose();
