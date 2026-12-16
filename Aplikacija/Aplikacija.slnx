@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Aplikacija.Benchmark/Aplikacija.Benchmark.csproj" Id="3cbf6ddc-365c-43b5-9b27-9f562b6ad82a" />
   <Project Path="Aplikacija.Tests/Aplikacija.Tests.csproj" Id="f7cf4284-952b-4c1b-8291-5170f5d37ec4" />
   <Project Path="Aplikacija/Aplikacija.csproj" />
 </Solution>

@@ -128,11 +128,11 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[7bbe1d4]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. Prekid provjere čim je rezultat poznat** | `[17ac223]` | Ako nema uređaja, svi sati se označe zauzetim bez upita u petlji, a redundantni uslov `Count == 0` je izbačen iz petlje (`UserCreate1`). | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. Izmještanje invarijanti iz petlje** | `[40d4ccf]` | Izrazi `odabraniDatum.Date`, `uredjajIds.Count` i status rezervacije računaju se jednom izvan petlje, a lista ima unaprijed rezervisan kapacitet 13 (`UserCreate2`). | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. Lookup tabela umjesto if/else if** | `[7529fa7]` | Dva lanca `if/else if` zamijenjena su rječnikom koji jednim upitom vraća ID i cijenu uređaja (`UserCreate3`). | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-
+| **0. Baseline (prije tuninga)** | `[7bbe1d4]` | Početno stanje metode | `[2650,0 µs]` | `[188,18 KB]` | `[15]` | `[41]` |
+| **1. Prekid provjere čim je rezultat poznat** | `[17ac223]` | Ako nema uređaja, svi sati se označe zauzetim bez upita u petlji, a redundantni uslov `Count == 0` je izbačen iz petlje (`UserCreate1`). | `[2707,0 µs]` | `[188,18 KB]` | `[15]` | `[41]` |
+| **2. Izmještanje invarijanti iz petlje** | `[40d4ccf]` | Izrazi `odabraniDatum.Date`, `uredjajIds.Count` i status rezervacije računaju se jednom izvan petlje, a lista ima unaprijed rezervisan kapacitet 13 (`UserCreate2`). | `[2795,7 µs]` | `[189,80 KB]` | `[15]` | `[40]` |
+| **3. Lookup tabela umjesto if/else if** | `[7529fa7]` | Dva lanca `if/else if` zamijenjena su rječnikom koji jednim upitom vraća ID i cijenu uređaja (`UserCreate3`). | `[2673,7 µs]` | `[185,09 KB]` | `[12]` | `[44]` |
+| **4. Jedan upit umjesto 13 u petlji** | `[5072eb8]` | Rezervacije za cijeli dan dohvaćaju se jednim upitom, a zauzetost sata se broji u memoriji (`UserCreate4`). | `[793,8 µs]` | `[145,59 KB]` | `[13]` | `[42]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
