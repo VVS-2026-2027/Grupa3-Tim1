@@ -44,5 +44,8 @@ namespace Aplikacija.Benchmark
 
         [Benchmark(Description = "3 - unswitching + lookup")]
         public Task<IActionResult> Faza3() => _env.Controller.ConfirmPayment3(Datum, "10,11,12,13", "PC", "Kartica", 40, 100);
+
+        [Benchmark(Description = "4 - refaktoring")]
+        public Task<IActionResult> Faza4() => _env.Controller.ConfirmPayment4(Datum, "10,11,12,13", "PC", "Kartica", 40, 100);
     }
 }

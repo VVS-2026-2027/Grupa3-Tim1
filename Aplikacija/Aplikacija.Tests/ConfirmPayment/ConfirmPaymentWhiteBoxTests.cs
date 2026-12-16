@@ -620,4 +620,12 @@ namespace Aplikacija.Tests.ConfirmPaymentTestovi
         protected override Task<IActionResult> Pokreni(RezervacijaController c, DateTime d, string s, string t, string m, double p, int b)
             => c.ConfirmPayment3(d, s, t, m, p, b);
     }
+
+    /// Faza 4 - refaktorisana verzija.
+    [TestClass]
+    public class ConfirmPayment4Tests : ConfirmPaymentWhiteBoxTests
+    {
+        protected override Task<IActionResult> Pokreni(RezervacijaController c, DateTime d, string s, string t, string m, double p, int b)
+            => c.ConfirmPayment4(d, s, t, m, p, b);
+    }
 }
