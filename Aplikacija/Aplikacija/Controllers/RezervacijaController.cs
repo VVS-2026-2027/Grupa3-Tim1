@@ -248,6 +248,42 @@ namespace Aplikacija.Controllers
         }
 
         [Authorize(Roles = "User")]
+
+
+        // pomoćni tipovi 
+        private sealed class UredjajInfo
+        {
+            public int Id { get; set; }
+            public double Cijena { get; set; }
+        }
+        private sealed class TerminRezervacije
+        {
+            public DateTime VrijemeOd { get; set; }
+            public DateTime VrijemeDo { get; set; }
+        }
+        private static readonly Dictionary<string, Func<ApplicationDbContext,
+        Task<List<UredjajInfo>>>> UcitavanjeUredjaja =
+         new Dictionary<string, Func<ApplicationDbContext,
+        Task<List<UredjajInfo>>>>
+         {
+             ["PC"] = c => c.PC.Select(x => new UredjajInfo
+             {
+                 Id = x.Id,
+                 Cijena = x.CijenaPoSatu
+             }).ToListAsync(),
+             ["PlayStation"] = c => c.PlayStation.Select(x => new UredjajInfo
+             {
+                 Id = x.Id,
+                 Cijena = x.CijenaPoSatu
+             }).ToListAsync(),
+             ["XBox"] = c => c.XBox.Select(x => new UredjajInfo
+             {
+                 Id = x.Id,
+                 Cijena = x.CijenaPoSatu
+             }).ToListAsync()
+         };
+
+
         public async Task<IActionResult> UserCreate(DateTime? datum, string deviceType = "PC", int? selectedHour = null)
         {
             DateTime odabraniDatum = datum ?? DateTime.Today;
@@ -307,6 +343,68 @@ namespace Aplikacija.Controllers
 
             return View();
         }
+
+        // Metode code tuninga
+        [NonAction]
+        public async Task<IActionResult> UserCreate1(DateTime? datum, string
+        deviceType = "PC", int? selectedHour = null)
+        {
+            DateTime odabraniDatum = datum ?? DateTime.Today;
+            List<int> zauzetiSati = new List<int>();
+            List<int> uredjajIds = new List<int>();
+            if (deviceType == "PC")
+                uredjajIds = await _context.PC.Select(x => x.Id).ToListAsync();
+            else if (deviceType == "PlayStation")
+                uredjajIds = await _context.PlayStation.Select(x =>
+               x.Id).ToListAsync();
+            
+            else if (deviceType == "XBox")
+                uredjajIds = await _context.XBox.Select(x => x.Id).ToListAsync();
+            if (uredjajIds.Count == 0)
+            {
+             // rezultat poznat unaprijed: nema uređaja, svi sati zauzeti, nijedan upit u petlji
+            zauzetiSati.AddRange(Enumerable.Range(9, 13));
+            }
+            else
+            {
+                for (int sat = 9; sat <= 21; sat++)
+                {
+                    DateTime vrijemeOd = odabraniDatum.Date.AddHours(sat);
+                    DateTime vrijemeDo = vrijemeOd.AddHours(1);
+                    int brojZauzetih = await _context.Rezervacija
+                    .Where(r => uredjajIds.Contains(r.UredjajId)
+                    && r.Status == StatusRezervacije.Aktivna
+                   && r.VrijemeOd < vrijemeDo
+                   && r.VrijemeDo > vrijemeOd)
+                    .CountAsync();
+                    if (brojZauzetih >= uredjajIds.Count)
+                        zauzetiSati.Add(sat);
+                }
+            }
+            ViewBag.OdabraniDatum = odabraniDatum;
+            ViewBag.ZauzetiSati = zauzetiSati;
+            ViewBag.SelectedDeviceType = deviceType;
+            ViewBag.SelectedHour = selectedHour;
+            double cijenaPoSatu = 0;
+            if (deviceType == "PC")
+                cijenaPoSatu = await _context.PC.Select(x =>
+               x.CijenaPoSatu).FirstOrDefaultAsync();
+            else if (deviceType == "PlayStation")
+                cijenaPoSatu = await _context.PlayStation.Select(x =>
+               x.CijenaPoSatu).FirstOrDefaultAsync();
+            else if (deviceType == "XBox")
+                cijenaPoSatu = await _context.XBox.Select(x =>
+               x.CijenaPoSatu).FirstOrDefaultAsync();
+            ViewBag.CijenaPoSatu = cijenaPoSatu;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var loyalty = await _context.LoyaltyProgram.FirstOrDefaultAsync(l =>
+           l.KorisnikId == userId);
+            ViewBag.LoyaltyPoints = loyalty != null ? loyalty.UkupniBodovi : 0;
+            ViewBag.PointsPerKM = 50;
+            return View();
+        }
+
+
         [Authorize(Roles = "User")]
         [HttpPost]
         [ValidateAntiForgeryToken]
