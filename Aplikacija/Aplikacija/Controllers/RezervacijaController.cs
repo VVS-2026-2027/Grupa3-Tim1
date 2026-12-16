@@ -345,6 +345,7 @@ namespace Aplikacija.Controllers
         }
 
         // Metode code tuninga
+        // User create 1
         [NonAction]
         public async Task<IActionResult> UserCreate1(DateTime? datum, string
         deviceType = "PC", int? selectedHour = null)
@@ -378,6 +379,67 @@ namespace Aplikacija.Controllers
                    && r.VrijemeDo > vrijemeOd)
                     .CountAsync();
                     if (brojZauzetih >= uredjajIds.Count)
+                        zauzetiSati.Add(sat);
+                }
+            }
+            ViewBag.OdabraniDatum = odabraniDatum;
+            ViewBag.ZauzetiSati = zauzetiSati;
+            ViewBag.SelectedDeviceType = deviceType;
+            ViewBag.SelectedHour = selectedHour;
+            double cijenaPoSatu = 0;
+            if (deviceType == "PC")
+                cijenaPoSatu = await _context.PC.Select(x =>
+               x.CijenaPoSatu).FirstOrDefaultAsync();
+            else if (deviceType == "PlayStation")
+                cijenaPoSatu = await _context.PlayStation.Select(x =>
+               x.CijenaPoSatu).FirstOrDefaultAsync();
+            else if (deviceType == "XBox")
+                cijenaPoSatu = await _context.XBox.Select(x =>
+               x.CijenaPoSatu).FirstOrDefaultAsync();
+            ViewBag.CijenaPoSatu = cijenaPoSatu;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var loyalty = await _context.LoyaltyProgram.FirstOrDefaultAsync(l =>
+           l.KorisnikId == userId);
+            ViewBag.LoyaltyPoints = loyalty != null ? loyalty.UkupniBodovi : 0;
+            ViewBag.PointsPerKM = 50;
+            return View();
+        }
+
+        // User create 2
+        [NonAction]
+        public async Task<IActionResult> UserCreate2(DateTime? datum, string
+        deviceType = "PC", int? selectedHour = null)
+        {
+            DateTime odabraniDatum = datum ?? DateTime.Today;
+            DateTime pocetakDana = odabraniDatum.Date; // izračunato jednom
+             List<int> zauzetiSati = new List<int>(13); // prealokacija kapaciteta
+             List<int> uredjajIds = new List<int>();
+            if (deviceType == "PC")
+                uredjajIds = await _context.PC.Select(x => x.Id).ToListAsync();
+            else if (deviceType == "PlayStation")
+                uredjajIds = await _context.PlayStation.Select(x =>
+               x.Id).ToListAsync();
+            else if (deviceType == "XBox")
+                uredjajIds = await _context.XBox.Select(x => x.Id).ToListAsync();
+            int brojUredjaja = uredjajIds.Count; // invarijanta petlje
+            const StatusRezervacije aktivna = StatusRezervacije.Aktivna;
+            if (brojUredjaja == 0)
+            {
+                zauzetiSati.AddRange(Enumerable.Range(9, 13));
+            }
+            else
+            {
+            for (int sat = 9; sat <= 21; sat++)
+                {
+                    DateTime vrijemeOd = pocetakDana.AddHours(sat);
+                    DateTime vrijemeDo = vrijemeOd.AddHours(1);
+                    int brojZauzetih = await _context.Rezervacija
+                    .Where(r => uredjajIds.Contains(r.UredjajId)
+                    && r.Status == aktivna
+                   && r.VrijemeOd < vrijemeDo
+                   && r.VrijemeDo > vrijemeOd)
+                    .CountAsync();
+                    if (brojZauzetih >= brojUredjaja)
                         zauzetiSati.Add(sat);
                 }
             }
