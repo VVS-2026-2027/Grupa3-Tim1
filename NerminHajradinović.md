@@ -143,7 +143,7 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `[a4fa792]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
