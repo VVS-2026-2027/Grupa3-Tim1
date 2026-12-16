@@ -249,7 +249,7 @@ namespace Aplikacija.Controllers
 
         [Authorize(Roles = "User")]
 
-
+        //------------------------------------------------------------------------------------------------------------------
         // pomoćni tipovi 
         private sealed class UredjajInfo
         {
@@ -469,7 +469,7 @@ namespace Aplikacija.Controllers
         // User create 3
         [NonAction]
         public async Task<IActionResult> UserCreate3(DateTime? datum, string
-deviceType = "PC", int? selectedHour = null)
+        deviceType = "PC", int? selectedHour = null)
         {
             DateTime odabraniDatum = datum ?? DateTime.Today;
             DateTime pocetakDana = odabraniDatum.Date;
@@ -515,7 +515,64 @@ deviceType = "PC", int? selectedHour = null)
             return View();
         }
 
+        // User create 4
+        [NonAction]
+        public async Task<IActionResult> UserCreate4(DateTime? datum, string
+        deviceType = "PC", int? selectedHour = null)
+        {
+            DateTime odabraniDatum = datum ?? DateTime.Today;
+            DateTime pocetakDana = odabraniDatum.Date;
+            List<int> zauzetiSati = new List<int>(13);
+            List<UredjajInfo> uredjaji = UcitavanjeUredjaja.TryGetValue(deviceType ??
+           string.Empty, out var ucitaj)
+            ? await ucitaj(_context)
+            : new List<UredjajInfo>();
+            int brojUredjaja = uredjaji.Count;
+            if (brojUredjaja == 0)
+            {
+                zauzetiSati.AddRange(Enumerable.Range(9, 13));
+            }
+            else
+            {
+                List<int> uredjajIds = uredjaji.Select(u => u.Id).ToList();
+                DateTime odDana = pocetakDana.AddHours(9);
+                DateTime doDana = pocetakDana.AddHours(22);
+              
+            List<TerminRezervacije> rezervacije = await _context.Rezervacija
+             .Where(r => uredjajIds.Contains(r.UredjajId)
+             && r.Status == StatusRezervacije.Aktivna
+             && r.VrijemeOd < doDana
+             && r.VrijemeDo > odDana)
+             .Select(r => new TerminRezervacije
+             {
+                 VrijemeOd = r.VrijemeOd,
+                 VrijemeDo = r.VrijemeDo
+             })
+             .ToListAsync();
+                for (int sat = 9; sat <= 21; sat++)
+                {
+                    DateTime vrijemeOd = pocetakDana.AddHours(sat);
+                    DateTime vrijemeDo = vrijemeOd.AddHours(1);
+                    int brojZauzetih = rezervacije.Count(r => r.VrijemeOd < vrijemeDo
+                   && r.VrijemeDo > vrijemeOd);
+                    if (brojZauzetih >= brojUredjaja)
+                        zauzetiSati.Add(sat);
+                }
+            }
+            ViewBag.OdabraniDatum = odabraniDatum;
+            ViewBag.ZauzetiSati = zauzetiSati;
+            ViewBag.SelectedDeviceType = deviceType;
+            ViewBag.SelectedHour = selectedHour;
+            ViewBag.CijenaPoSatu = brojUredjaja > 0 ? uredjaji[0].Cijena : 0;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var loyalty = await _context.LoyaltyProgram.FirstOrDefaultAsync(l =>
+           l.KorisnikId == userId);
+            ViewBag.LoyaltyPoints = loyalty != null ? loyalty.UkupniBodovi : 0;
+            ViewBag.PointsPerKM = 50;
+            return View();
+        }
 
+        //------------------------------------------------------------------------------------------------------------------
 
         [Authorize(Roles = "User")]
         [HttpPost]
