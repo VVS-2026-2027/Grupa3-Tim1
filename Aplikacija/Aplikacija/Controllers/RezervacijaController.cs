@@ -16,7 +16,7 @@ using System.Security.Claims;
 namespace Aplikacija.Controllers
 {
     [Authorize(Roles = "Administrator,Employee,User")]
-    public class RezervacijaController : Controller
+    public partial class RezervacijaController : Controller
     {
         private readonly ApplicationDbContext _context;
         private const int PocetniSat = 9;

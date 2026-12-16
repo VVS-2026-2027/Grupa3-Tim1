@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using Aplikacija.Benchmark;
 
 [MemoryDiagnoser]
 public class UserCreateBenchmark
@@ -77,7 +78,14 @@ public class UserCreateBenchmark
     public Task<IActionResult> Tuning4() =>
    _controller.UserCreate4(Dan, "PC");
 }
+
+/*
 class Program
 {
     static void Main() => BenchmarkRunner.Run<UserCreateBenchmark>();
+}
+*/
+class Program
+{
+    static void Main() => BenchmarkRunner.Run<ConfirmPaymentBenchmarks>();
 }
