@@ -135,8 +135,8 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 | **4. Jedan upit umjesto 13 u petlji** | `[5072eb8]` | Rezervacije za cijeli dan dohvaćaju se jednim upitom, a zauzetost sata se broji u memoriji (`UserCreate4`). | `[793,8 µs]` | `[145,59 KB]` | `[13]` | `[42]` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `[03c8815]`
+**Kratka analiza (maksimalno 4 rečenice):** `[Tuninzi 1–3 nisu značajno promijenili brzinu ni memoriju (tuning 2 je izmjeren čak oko 6% sporije), dok je tuning 4 skratio vrijeme izvršavanja za oko 70% i smanjio alokacije za oko 23% u odnosu na baseline, jer je 13 upita u petlji zamijenjeno jednim upitom. McCabe složenost ostala je 15 u prva dva tuninga jer broj grananja u kodu nije smanjen, a u tuningu 3 pala je na 12 zamjenom if/else if lanaca rječnikom, što je uz kraći kod podiglo MI sa 40 na 44. U tuningu 4 složenost je porasla na 13, a MI pao na 42, vjerovatno zbog dodatne logike za brojanje zauzetosti u memoriji i većeg broja linija koda. Ukupno gledano, tuning 4 donio je najbolji kompromis, jer uz veliko ubrzanje ima nižu složenost (13 naspram 15) i nešto viši MI (42 naspram 41) od početne metode.]`
 
 ---
 
