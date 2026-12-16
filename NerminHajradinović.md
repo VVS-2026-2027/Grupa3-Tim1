@@ -1,7 +1,7 @@
 # Izvještaj – Projektni zadatak II (Verifikacija i validacija softvera)
 
 * **Ime i prezime studenta:** [Nermin Hajradinović]
-* **Broj indeksa:** [Unijeti 20038]
+* **Broj indeksa:** [20038]
 * **Tim / Grupa:** [1/3]
 * **Analizirana metoda:** `RezervacijaController.UserCreate(...)` 
 
@@ -136,7 +136,8 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `[03c8815]`
-**Kratka analiza (maksimalno 4 rečenice):** `[Tuninzi 1–3 nisu značajno promijenili brzinu ni memoriju (tuning 2 je izmjeren čak oko 6% sporije), dok je tuning 4 skratio vrijeme izvršavanja za oko 70% i smanjio alokacije za oko 23% u odnosu na baseline, jer je 13 upita u petlji zamijenjeno jednim upitom. McCabe složenost ostala je 15 u prva dva tuninga jer broj grananja u kodu nije smanjen, a u tuningu 3 pala je na 12 zamjenom if/else if lanaca rječnikom, što je uz kraći kod podiglo MI sa 40 na 44. U tuningu 4 složenost je porasla na 13, a MI pao na 42, vjerovatno zbog dodatne logike za brojanje zauzetosti u memoriji i većeg broja linija koda. Ukupno gledano, tuning 4 donio je najbolji kompromis, jer uz veliko ubrzanje ima nižu složenost (13 naspram 15) i nešto viši MI (42 naspram 41) od početne metode.]`
+
+ **Kratka analiza (maksimalno 4 rečenice):** `[Tuninzi 1–3 nisu značajno promijenili brzinu ni memoriju (tuning 2 je izmjeren čak oko 6% sporije), dok je tuning 4 skratio vrijeme izvršavanja za oko 70% i smanjio alokacije za oko 23% u odnosu na baseline, jer je 13 upita u petlji zamijenjeno jednim upitom. McCabe složenost ostala je 15 u prva dva tuninga jer broj grananja u kodu nije smanjen, a u tuningu 3 pala je na 12 zamjenom if/else if lanaca rječnikom, što je uz kraći kod podiglo MI sa 40 na 44. U tuningu 4 složenost je porasla na 13, a MI pao na 42, vjerovatno zbog dodatne logike za brojanje zauzetosti u memoriji i većeg broja linija koda. Ukupno gledano, tuning 4 donio je najbolji kompromis, jer uz veliko ubrzanje ima nižu složenost (13 naspram 15) i nešto viši MI (42 naspram 41) od početne metode.]`
 
 ---
 
@@ -148,20 +149,23 @@ Preostalih 5 putanja iz McCabe skupa od $V(G) = 11$ **nije moguće izvršiti** u
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | `[Replace Magic Number with Named Constant]` | `[Zamijeniti magični broj imenovanom konstantom]` | `[Brojevi 9, 21 i 50 zamijenjeni konstantama PocetniSat, ZavrsniSat i BodovaPoKM]` |
+| **2.** | `[Extract Method]` | `[Izdvojiti dio koda u novu rutinu]` | `[Učitavanje uređaja, računanje zauzetih sati, dohvat rezervacija i loyalty bodova izdvojeni u zasebne metode]` |
+| **3.** | `[Decompose Conditional]` | `[Premjestiti složeni logički izraz u imenovanu funkciju]` | `[Provjera zauzetosti sata izdvojena u metodu JeSatZauzet]` |
+| **4.** | `[Simplify Expression]` | `[Pojednostaviti izraz]` | `[Ternarni izraz za loyalty bodove zamijenjen operatorima ?. i ??]` |
+| **5.** | `[Table-Driven Method]` | `[Zamijeniti uslovnu logiku tabelom]` | `[Zadržana tabela UcitavanjeUredjaja iz tuninga 3, koja zamjenjuje if/else if lance]` |
+| **6.** | `[Separate Responsibilities]` | `[Jedna rutina, jedna odgovornost]` | `[ViewBag dodjele premještene u metodu PopuniViewBag]` |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `[13]` | `[2]` | `[-11]` |
+| **Broj linija koda (LOC)** | `[56]` | `[15]` | `[-41]` |
+| **Indeks održavanja (MI)** | `[42]` | `[61]` | `[+19]` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+  ![Metrike nakon refaktoringa](dodatak_izvjestaju/Nermin_Hajradinović/Metrike4.PNG)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+**Kratka analiza (maksimalno 3 rečenice):** `[Refaktoring je poboljšao čitljivost jer je velika metoda podijeljena na manje, jasno imenovane metode s jednom odgovornošću, a magični brojevi zamijenjeni su konstantama. U glavnoj metodi V(G) je pao sa 13 na 2, broj linija sa 56 na 15, a MI porastao sa 42 na 61 u odnosu na UserCreate4. Ukupna složenost svih metoda (22) veća je nego prije, ali je raspoređena tako da nijedna nema V(G) veći od 4, što olakšava testiranje i održavanje.]`
