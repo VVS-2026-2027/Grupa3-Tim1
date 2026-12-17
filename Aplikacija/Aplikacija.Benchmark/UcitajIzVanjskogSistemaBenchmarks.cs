@@ -149,5 +149,11 @@ namespace Aplikacija.Benchmark
         {
             return _controller.UcitajIzVanjskogSistema2();
         }
+
+        [Benchmark(Description = "3 - Suplementarni indeks")]
+        public Task<IActionResult> Faza3()
+        {
+            return _controller.UcitajIzVanjskogSistema3();
+        }
     }
 }
