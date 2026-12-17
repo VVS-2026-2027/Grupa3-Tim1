@@ -65,3 +65,49 @@ Za 19 čvorova i 25 grana vrijedi $V(G) = E - N + 2 = 25 - 19 + 2 = 8$.
 ### 1.3. Diskusija kvaliteta koda
 
 Metoda obrađuje više uloga i briše prošla takmičenja, što otežava održavanje (MI 39). Za testiranje svih grana treba mijenjati uloge korisnika i stanje baze.
+
+---
+
+## 2. White-box testiranje
+
+**Git commit s [testovima](Aplikacija/Aplikacija.Tests/Controllers/IndexWhiteBoxTestovi.cs)** `0af3a66`
+
+### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
+
+| Tehnika | Primjenjiva | Primjer | Naziv testa |
+| :--- | :---: | :--- | :--- |
+| Statement | Da | Dodavanje i brisanje | `Admin_DodajeJednog`, `Gost_BrisanjeISortiranje` |
+| Branch / Decision | Da | Oba ishoda čvora 17 | `Gost_BezTakmicenja`, `Gost_BrisanjeISortiranje` |
+| Condition | Da | Vlasnik, status, početak i kraj sesije | `User_UsloviSesije` |
+| MC/DC | Da | Na čvoru 6 mijenja se samo članarina ili samo uloga. | `Admin_DodajeJednog`, `Admin_PreskaceJednog` |
+| Loop | Da | 0, 1 i 3 prolaza | `Admin_NulaKorisnika`, `Admin_DodajeJednog`, `AdminIUser_ViseProlaza` |
+| Data flow | Da | Lista nastaje u 3, puni se u 7 i koristi u 8. | `AdminIUser_ViseProlaza` |
+| Path | Ne u potpunosti | Broj prolaza kroz petlju nije ograničen. Pokriveno je osam baznih putanja. | TC-01 do TC-08 |
+
+### 2.2. Dizajnirani testni slučajevi (Pregled)
+
+| ID | Naziv testa | Ulaz | Očekivani rezultat | Putanja / čvorovi |
+| :--- | :--- | :--- | :--- | :--- |
+| TC-01 | `Gost_BezTakmicenja` | Gost, prazna baza | Prazna lista, bez snimanja | P1 |
+| TC-02 | `Gost_BrisanjeISortiranje` | Takmičenja od dana −1 do +11 | Briše jučerašnje, vraća dane 0–9 | P2 |
+| TC-03 | `Radnik_SamoDesetNajnovijih` | Employee, 11 važećih i 3 nevažeće narudžbe | Deset najnovijih važećih | P3 |
+| TC-04 | `Admin_NulaKorisnika` | Administrator, nema korisnika | Obje liste prazne | P4 |
+| TC-05 | `Admin_PreskaceJednog` | Aktivan User ili neaktivan Employee | Lista čekanja prazna | P5 |
+| TC-06 | `Admin_DodajeJednog` | Neaktivan User | Jedan korisnik na čekanju | P6 |
+| TC-07 | `User_BezClanarineSaSesijom` | Neaktivan član, sesija traje | Bez prikaza bodova, sesija aktivna | P7 |
+| TC-08 | `User_BodoviIliNula` | Aktivan član sa zapisom o bodovima ili bez njega | 75 ili 0 bodova | P8 |
+| TC-09 | `BezIdentiteta_PreskaceUloge` | Bez identiteta | Samo takmičenja | P1 |
+| TC-10 | `BezPrijave_IgnoriseUlogu` | Uloga bez prijave | Samo takmičenja | P1 |
+| TC-11 | `Prijavljen_BezUloga` | Prijavljen bez uloga | Samo takmičenja | P1 |
+| TC-12 | `AdminIUser_ViseProlaza` | Administrator i User, tri korisnika i prošlo takmičenje | Dva na čekanju, neaktivna članarina, prazne narudžbe i jedno snimanje | 6→4, 7→4, 11→13, 15, 18 |
+| TC-13 | `User_UsloviSesije` | Četiri uslova sesije | Aktivna samo ako vrijede sva četiri | P7, 13 |
+| TC-14 | `User_NedostajeProfil` | ID bez profila | `NullReferenceException` | Prekid u 10 |
+| TC-15 | `Gost_GreskaSnimanja` | Greška pri snimanju brisanja | `DbUpdateException`, zapis ostaje | Prekid u 18 |
+
+### 2.3. Dokaz izvršavanja i pokrivenosti
+
+Iz 15 testnih metoda dobijena su 23 uspješna izvršenja. Za `Index` je pokriveno 100% blokova i linija.
+
+![Test Explorer](dodatak_izvjestaju/Mubarak_Appa_Bugis/TestExplorer.png)
+
+![Code Coverage za Index](dodatak_izvjestaju/Mubarak_Appa_Bugis/CodeCoverage.png)
