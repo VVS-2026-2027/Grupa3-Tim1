@@ -87,11 +87,24 @@ class Program
 */
 /*class Program
 {
+<<<<<<< HEAD
     static void Main() => BenchmarkRunner.Run<ConfirmPaymentBenchmarks>();
 }*/
 
-class Program
+/*class Program
 {
     static void Main() =>
         BenchmarkRunner.Run<UcitajIzVanjskogSistemaBenchmarks>();
-}
+}*/
+=======
+   /*class Program{ static async Task Main(string[] args)
+    {
+        if (args is ["index-provjera"])
+            await HomeIndexProvjera.PokreniAsync();
+        else if (args is ["index"])
+            BenchmarkRunner.Run<HomeIndexBenchmarks>();
+        else
+            BenchmarkRunner.Run<ConfirmPaymentBenchmarks>();
+    }
+}*/
+
