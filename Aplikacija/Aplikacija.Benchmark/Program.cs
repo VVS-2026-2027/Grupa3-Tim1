@@ -85,7 +85,13 @@ class Program
     static void Main() => BenchmarkRunner.Run<UserCreateBenchmark>();
 }
 */
-class Program
+/*class Program
 {
     static void Main() => BenchmarkRunner.Run<ConfirmPaymentBenchmarks>();
+}*/
+
+class Program
+{
+    static void Main() =>
+        BenchmarkRunner.Run<UcitajIzVanjskogSistemaBenchmarks>();
 }
