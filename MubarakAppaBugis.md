@@ -134,3 +134,32 @@ Za mjerenje su korišteni [BenchmarkDotNet i MemoryDiagnoser](dodatak_izvjestaju
 **Git commit nakon tuninga** `656a3cb`
 
 Na ovom skupu podataka vrijeme se smanjilo za 83,4%, a alokacije za 87,2%. Rano filtriranje je smanjilo broj upita, spajanje tabela uklonilo je petlju, a `AsNoTracking()` smanjio je trošak praćenja podataka. Uklanjanjem petlje i uslova u njoj V(G) je pao sa 23 na 20. Složeniji upit povećao je broj izvršnih linija sa 38 na 42, a MI je pao sa 39 na 38.
+
+---
+
+## 4. Refaktoring
+
+**Git commit nakon [refaktoringa](Aplikacija/Aplikacija/Controllers/HomeController_IndexVarijante.cs)** `0013e49`
+
+### 4.1. Pregled refaktoring koraka po checklisti
+
+| Br. | Tehnika | Stavka iz checkliste (Predavanje 8-1) | Promjena |
+| :---: | :--- | :--- | :--- |
+| 1 | Extract Method | Routine Level – Extract a routine | Obrada uloga i upiti izdvojeni u šest metoda. |
+| 2 | Replace Magic Number | Data Level – Replace a magic number with a named constant | Broj 10 zamijenjen konstantom `BrojZapisaNaPocetnoj`. |
+| 3 | Decompose Boolean Expression | Statement Level – Decompose a boolean expression | Prijava se provjerava jednom prije provjera uloga. |
+| 4 | Introduce Intermediate Variable | Data Level – Introduce an intermediate variable | `administrator` čuva rezultat provjere uloge. |
+
+### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
+
+| Metrika | `Index3` | `Index4` | Promjena |
+| :--- | ---: | ---: | ---: |
+| Ciklomatska kompleksnost | 20 | 3 | −17 |
+| Broj linija koda | 83 | 12 | −71 |
+| Indeks održavanja | 38 | 72 | +34 |
+
+![Metrike nakon refaktoringa](dodatak_izvjestaju/Mubarak_Appa_Bugis/CodeMetrics-finalne.png)
+
+### 4.3. Zaključak o refaktoringu
+
+Izdvajanje upita skratilo je glavnu metodu na 12 linija i povećalo MI na 72. Dio složenosti prešao je u pomoćne metode, a [ista 23 testa prolaze na svih pet verzija](dodatak_izvjestaju/Mubarak_Appa_Bugis/TestExplorer-regresija.png).
