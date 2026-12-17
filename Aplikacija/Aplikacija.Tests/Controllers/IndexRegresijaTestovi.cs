@@ -1,0 +1,11 @@
+using Aplikacija.Controllers;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Aplikacija.Tests.Controllers;
+
+// Iste ulaze i očekivanja iz IndexWhiteBoxTestovi provjeravamo za svaku fazu.
+[TestClass]
+public sealed class Index1RegresijaTestovi : IndexWhiteBoxTestovi
+{
+    protected override Task<IActionResult> Pozovi(HomeController kontroler) => kontroler.Index1();
+}

@@ -1,0 +1,92 @@
+using System.Security.Claims;
+using Aplikacija.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Aplikacija.Controllers
+{
+    public partial class HomeController
+    {
+        // 1. Filtriranje u bazi prije učitavanja korisnika i provjere uloga.
+        [NonAction]
+        public async Task<IActionResult> Index1()
+        {
+            if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Administrator"))
+            {
+                var users = await _userManager.Users
+                    .Where(user => !user.ClanarinaAktivna)
+                    .ToListAsync();
+                var pendingUsers = new List<Korisnik>();
+
+                foreach (var user in users)
+                {
+                    var roles = await _userManager.GetRolesAsync(user);
+                    if (roles.Contains("User"))
+                    {
+                        pendingUsers.Add(user);
+                    }
+                }
+
+                ViewBag.PendingUsers = pendingUsers;
+            }
+
+            if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("User"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var currentUser = await _userManager.FindByIdAsync(userId!);
+
+                ViewBag.ClanarinaAktivna = currentUser!.ClanarinaAktivna;
+                var sada = DateTime.Now;
+
+                if (currentUser.ClanarinaAktivna)
+                {
+                    var loyalty = await _context.LoyaltyProgram
+                        .FirstOrDefaultAsync(l => l.KorisnikId == userId);
+
+                    ViewBag.LoyaltyPoints = loyalty?.UkupniBodovi ?? 0;
+                }
+
+                ViewBag.ImaAktivnuSesiju = await _context.Sesija.AnyAsync(s =>
+                    s.KorisnikId == userId &&
+                    s.Status == StatusSesije.Aktivna &&
+                    s.VrijemePocetka <= sada &&
+                    s.VrijemeZavrsetka >= sada);
+            }
+
+            if (User.Identity != null && User.Identity.IsAuthenticated &&
+                (User.IsInRole("Employee") || User.IsInRole("Administrator")))
+            {
+                var sada = DateTime.Now;
+
+                ViewBag.AktivneNarudzbe = await _context.Narudzba
+                    .Include(n => n.Korisnik)
+                    .Include(n => n.Sesija)
+                        .ThenInclude(s => s.Uredjaj)
+                    .Where(n => n.Sesija.Status == StatusSesije.Aktivna
+                             && n.Sesija.VrijemePocetka <= sada
+                             && n.Sesija.VrijemeZavrsetka >= sada)
+                    .OrderByDescending(n => n.VrijemeSlanja)
+                    .Take(10)
+                    .ToListAsync();
+            }
+
+            var proslaTakmicenja = await _context.Takmicenje
+                .Where(t => t.Datum < DateTime.Today)
+                .ToListAsync();
+
+            if (proslaTakmicenja.Any())
+            {
+                _context.Takmicenje.RemoveRange(proslaTakmicenja);
+                await _context.SaveChangesAsync();
+            }
+
+            var takmicenja = await _context.Takmicenje
+                .Where(t => t.Datum >= DateTime.Today)
+                .OrderBy(t => t.Datum).Take(10)
+                .ToListAsync();
+
+            ViewBag.Takmicenja = takmicenja;
+            return View();
+        }
+    }
+}

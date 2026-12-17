@@ -18,7 +18,7 @@ internal static class HomeIndexProvjera
         {
             using var brojac = new BrojacNaredbi();
             using var pretplata = DiagnosticListener.AllListeners.Subscribe(brojac);
-            Func<Task<IActionResult>>[] pozivi = [b.Index];
+            Func<Task<IActionResult>>[] pozivi = [b.Index, b.Index1];
             foreach (var poziv in pozivi)
             {
                 brojac.Broj = 0;

@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Identity;
 namespace Aplikacija.Controllers
 {
     
-    public class HomeController : Controller
+    public partial class HomeController : Controller
     {
 
         private readonly IHttpClientFactory _httpClientFactory;
