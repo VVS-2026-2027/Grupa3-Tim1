@@ -143,5 +143,11 @@ namespace Aplikacija.Benchmark
         {
             return _controller.UcitajIzVanjskogSistema1();
         }
+
+        [Benchmark(Description = "2 - Kesiranje")]
+        public Task<IActionResult> Faza2()
+        {
+            return _controller.UcitajIzVanjskogSistema2();
+        }
     }
 }
