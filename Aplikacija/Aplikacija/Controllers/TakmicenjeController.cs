@@ -251,5 +251,74 @@ namespace Aplikacija.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> UcitajIzVanjskogSistema1()
+        {
+
+            var proslaTakmicenja = await _context.Takmicenje
+        .Where(t => t.Datum < DateTime.Today)
+        .ToListAsync();
+
+            if (proslaTakmicenja.Any())
+            {
+                _context.Takmicenje.RemoveRange(proslaTakmicenja);
+                await _context.SaveChangesAsync();
+            }
+
+            string apiUrl = _configuration["PandaScore:ApiUrl"];
+            string token = _configuration["PandaScore:Token"];
+
+            var client = _httpClientFactory.CreateClient();
+            client.DefaultRequestHeaders.Add("Authorization", "Bearer " + token);
+
+            var json = await client.GetStringAsync(apiUrl);
+
+            var podaci = JsonSerializer.Deserialize<List<PandaScoreMatch>>(json);
+
+            if (podaci == null || podaci.Count == 0)
+            {
+                TempData["Poruka"] = "Vanjski sistem trenutno nije vratio nijedno takmičenje.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            foreach (var item in podaci)
+            {
+                DateTime datum;
+
+                if (item.begin_at != null)
+                {
+                    DateTime.TryParse(item.begin_at, out datum);
+                }
+                else
+                {
+                    datum = DateTime.Now;
+                }
+
+                bool postoji = await _context.Takmicenje.AnyAsync(t =>
+                    t.Naziv == item.name &&
+                    t.Datum.Date == datum.Date
+                );
+
+                if (!postoji)
+                {
+                    var takmicenje = new Takmicenje
+                    {
+                        Naziv = item.name ?? item.league?.name ?? "Esports Match",
+                        Igra = item.videogame?.name ?? "Game",
+                        Datum = datum
+                    };
+
+                    _context.Takmicenje.Add(takmicenje);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["Poruka"] = "Takmičenja su učitana iz PandaScore vanjskog sistema.";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

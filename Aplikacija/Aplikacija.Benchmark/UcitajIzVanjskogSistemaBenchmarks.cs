@@ -137,5 +137,11 @@ namespace Aplikacija.Benchmark
         {
             return _controller.UcitajIzVanjskogSistema();
         }
+
+        [Benchmark(Description = "1 - Lazy evaluacija")]
+        public Task<IActionResult> Faza1()
+        {
+            return _controller.UcitajIzVanjskogSistema1();
+        }
     }
 }
