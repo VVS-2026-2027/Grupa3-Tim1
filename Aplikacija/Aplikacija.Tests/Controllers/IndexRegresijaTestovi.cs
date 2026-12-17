@@ -9,3 +9,9 @@ public sealed class Index1RegresijaTestovi : IndexWhiteBoxTestovi
 {
     protected override Task<IActionResult> Pozovi(HomeController kontroler) => kontroler.Index1();
 }
+
+[TestClass]
+public sealed class Index2RegresijaTestovi : IndexWhiteBoxTestovi
+{
+    protected override Task<IActionResult> Pozovi(HomeController kontroler) => kontroler.Index2();
+}

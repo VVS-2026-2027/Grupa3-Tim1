@@ -71,6 +71,9 @@ public class HomeIndexBenchmarks
     [Benchmark]
     public Task<IActionResult> Index1() => Izvrsi(c => c.Index1());
 
+    [Benchmark]
+    public Task<IActionResult> Index2() => Izvrsi(c => c.Index2());
+
     [GlobalCleanup]
     public void Zatvori() => baza.Dispose();
 }
