@@ -85,7 +85,7 @@ izolovano testiranje i održavanje.`
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** `[7d31c68]`
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
@@ -128,21 +128,24 @@ izolovano testiranje i održavanje.`
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** `BenchmarkDotNet`
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `[cfd1674]` | Početno stanje metode. | `73,49 ms` | `5,59 MB` | `13` | `45` |
+| **1. Lazy evaluacija** | `[292f6a7]` | Poziv `DateTime.Now` izvršava se samo kada datum takmičenja nije dostavljen (`UcitajIzVanjskogSistema1`). | `70,76 ms` | `5,59 MB` | `13` | `45` |
+| **2. Keširanje** | `[58ee45b]` | Postojeća takmičenja učitavaju se jednim upitom prije petlje, a provjera njihovog postojanja izvršava se u memoriji (`UcitajIzVanjskogSistema2`). | `33,17 ms` | `3,03 MB` | `13` | `44` |
+| **3. Korištenje suplementarnog indeksa** | `[51f928d]` | Linearno pretraživanje liste zamijenjeno je pretraživanjem `HashSet` strukture prema kombinaciji naziva i datuma takmičenja (`UcitajIzVanjskogSistema3`). | `31,76 ms` | `3,01 MB` | `12` | `44` |
+
+![Benchmark](dodatak_izvjestaju/Ajdin_Durmo/faza3-benchmark.png)
+![Code Metrics](dodatak_izvjestaju/Ajdin_Durmo/faza3-metrics.png)
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `[7cd6685]`
+ **Kratka analiza (maksimalno 4 rečenice):** `Primjenom tri tehnike code tuninga prosječno vrijeme izvršavanja metode smanjeno je sa 73,49 ms na 31,76 ms (56,78%), dok je količina alocirane memorije smanjena za 46,15%. Najveće poboljšanje ostvareno je primjenom keširanja, kojim su eliminisani pojedinačni upiti prema bazi podataka unutar petlje. Ciklomatska kompleksnost smanjena je sa 13 na 12, dok je indeks održavanja smanjen sa 45 na 44. Mjerenja su izvršena nad privremenom SQLite bazom uz simulirani odgovor vanjskog sistema, a funkcionalna ekvivalentnost optimizovanih verzija nije dodatno potvrđena testovima.`
 
 ---
 
