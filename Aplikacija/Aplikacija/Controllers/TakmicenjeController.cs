@@ -473,5 +473,132 @@ namespace Aplikacija.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> UcitajIzVanjskogSistema4()
+        {
+            await ObrisiProslaTakmicenjaAsync();
+
+            var takmicenjaSaApi = await DohvatiTakmicenjaSaApiAsync();
+
+            if (takmicenjaSaApi == null || takmicenjaSaApi.Count == 0)
+            {
+                TempData["Poruka"] = PorukaNemaTakmicenja;
+                return RedirectToAction(nameof(Index));
+            }
+
+            var indeksTakmicenja = await KreirajIndeksTakmicenjaAsync();
+
+            DodajNovaTakmicenja(takmicenjaSaApi, indeksTakmicenja);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Poruka"] = PorukaUspjesnoUcitavanje;
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private const string ZadaniNazivTakmicenja = "Esports Match";
+        private const string ZadaniNazivIgre = "Game";
+
+        private const string PorukaNemaTakmicenja =
+            "Vanjski sistem trenutno nije vratio nijedno takmičenje.";
+
+        private const string PorukaUspjesnoUcitavanje =
+            "Takmičenja su učitana iz PandaScore vanjskog sistema.";
+
+        private async Task ObrisiProslaTakmicenjaAsync()
+        {
+            var proslaTakmicenja = await _context.Takmicenje
+                .Where(t => t.Datum < DateTime.Today)
+                .ToListAsync();
+
+            if (proslaTakmicenja.Any())
+            {
+                _context.Takmicenje.RemoveRange(proslaTakmicenja);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        private async Task<List<PandaScoreMatch>?> DohvatiTakmicenjaSaApiAsync()
+        {
+            string apiUrl = _configuration["PandaScore:ApiUrl"];
+            string token = _configuration["PandaScore:Token"];
+
+            var client = _httpClientFactory.CreateClient();
+
+            client.DefaultRequestHeaders.Add(
+                "Authorization", "Bearer " + token);
+
+            var json = await client.GetStringAsync(apiUrl);
+
+            return JsonSerializer.Deserialize<List<PandaScoreMatch>>(json);
+        }
+
+        private async Task<HashSet<(string Naziv, DateTime Datum)>>
+    KreirajIndeksTakmicenjaAsync()
+        {
+            var postojecaTakmicenja = await _context.Takmicenje
+                .Select(t => new
+                {
+                    t.Naziv,
+                    Datum = t.Datum.Date
+                })
+                .ToListAsync();
+
+            return postojecaTakmicenja
+                .Select(t => (t.Naziv, t.Datum))
+                .ToHashSet();
+        }
+
+        private DateTime OdrediDatumTakmicenja(string? datumSaApi)
+        {
+            if (datumSaApi == null)
+            {
+                return DateTime.Now;
+            }
+
+            DateTime.TryParse(datumSaApi, out DateTime datum);
+
+            return datum;
+        }
+
+        private Takmicenje KreirajTakmicenje(
+    PandaScoreMatch podatak, DateTime datum)
+        {
+            return new Takmicenje
+            {
+                Naziv = podatak.name
+                    ?? podatak.league?.name
+                    ?? ZadaniNazivTakmicenja,
+
+                Igra = podatak.videogame?.name
+                    ?? ZadaniNazivIgre,
+
+                Datum = datum
+            };
+        }
+
+        private void DodajNovaTakmicenja(
+    List<PandaScoreMatch> takmicenjaSaApi,
+    HashSet<(string Naziv, DateTime Datum)> indeksTakmicenja)
+        {
+            foreach (var podatak in takmicenjaSaApi)
+            {
+                DateTime datum = OdrediDatumTakmicenja(podatak.begin_at);
+
+                bool postoji = indeksTakmicenja.Contains(
+                    (podatak.name, datum.Date));
+
+                if (!postoji)
+                {
+                    var takmicenje = KreirajTakmicenje(podatak, datum);
+
+                    _context.Takmicenje.Add(takmicenje);
+                }
+            }
+        }
+
+
     }
 }
