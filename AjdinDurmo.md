@@ -34,32 +34,38 @@ Metodu nije potrebno proširivati.
   *![Kontrolni dijagram](dodatak_izvjestaju/Ajdin_Durmo/KontrolniGraf.jpg)*
 * **Screenshot IDE Code Metrics alata:**
   *![Code Metrics](dodatak_izvjestaju/Ajdin_Durmo/CodeMetrics1.png)*
-* **Raspisane putanje u kontrolom grafu:** *(Iz nacrtanog kontrolnog grafa raspisati sve moguće putanje izvršenja koda na osnovu kojih će u nastavku biti kreirani testni slučajevi)*
 
 * **Raspisane putanje u kontrolnom grafu:**
 
   - **P1:** 1 → 2 → 4 → 5 → 7 → 16
+    
     U bazi nema prošlih takmičenja, a vanjski sistem vraća 
     null vrijednost. Metoda završava bez dodavanja takmičenja.
   - **P2:** 1 → 2 → 3 → 4 → 5 → 7 → 16
+    
     U bazi postoje prošla takmičenja koja se brišu, nakon 
     čega vanjski sistem vraća null vrijednost.
   - **P3:** 1 → 2 → 4 → 5 → 6 → 7 → 16
+    
     U bazi nema prošlih takmičenja, a vanjski sistem vraća 
     praznu listu takmičenja.
   - **P4:** 1 → 2 → 4 → 5 → 6 → 8 → 15 → 16
+    
     Dolazi se do foreach petlje, ali se njeno tijelo ne 
     izvršava nijednom. Ova putanja nije izvodljiva zbog 
     prethodne provjere da lista nije prazna.
   - **P5:** 1 → 2 → 4 → 5 → 6 → 8 → 9 → 10 → 12 → 13 → 8 → 15 → 16
+    
     Vanjski sistem vraća jedno takmičenje čiji datum nije 
     dostavljen. Takmičenje već postoji u bazi, zbog čega 
     se ne dodaje ponovo.
   - **P6:** 1 → 2 → 4 → 5 → 6 → 8 → 9 → 10 → 11 → 12 → 13 → 8 → 15 → 16
+    
     Vanjski sistem vraća jedno takmičenje čiji je datum 
     dostavljen i pokušava se parsirati. Takmičenje već 
     postoji u bazi, zbog čega se ne dodaje ponovo.
   - **P7:** 1 → 2 → 4 → 5 → 6 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 8 → 15 → 16
+    
     Vanjski sistem vraća jedno takmičenje čiji je datum 
     dostavljen i pokušava se parsirati. Takmičenje ne 
     postoji u bazi, zbog čega se kreira novi objekat 
@@ -91,13 +97,13 @@ izolovano testiranje i održavanje.`
 
 | Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) | Naziv unit test metoda u kodu |
 | :--- | :---: | :--- | :---: |
-| **Statement coverage** | Da | Pokriveni svi čvorovi nacrtanog CFG-a. | `T01–T06` |
-| **Branch (Decision) coverage** | Da | Pokrivene obje grane odluka u CFG-u, kao i dodatna grananja operatora `??` i `?.`. | `T01–T06`, `T08`, `T10–T12` |
+| **Statement coverage** | Da | Ostvareno 100% pokrivenosti linija analizirane metode prema IDE alatu. | `T01–T06` |
+| **Branch (Decision) coverage** | Da | Testirane obje grane osnovnih odluka u CFG-u i dodatna grananja operatora `??` i `?.`. | `T01–T06`, `T08`, `T10–T12` |
 | **Condition coverage** | Da | Testirani pojedinačni uslovi složenih logičkih izraza. | `T01`, `T03`, `T06`, `T09–T12`, `T15` |
 | **MCDC coverage** | Da | Testiran nezavisni utjecaj pojedinačnih uslova složenih izraza, uz short-circuit evaluaciju. | `T01`, `T03`, `T06`, `T09` |
-| **Loop coverage** | Da | Testirano preskakanje petlje te izvršavanje jedne, dvije i više iteracija. | `T01`, `T03`, `T06`, `T07`, `T08` |
+| **Loop coverage** | Da | Testirani povratak prije petlje te izvršavanje jedne, dvije i više iteracija; ulazak u petlju sa praznom listom nije moguć. | `T01`, `T03`, `T06`, `T07`, `T08` |
 | **Data flow coverage** | Da | Testirane def-use putanje varijabli `podaci`, `datum` i `postoji`. | `T01`, `T04–T06`, `T09`, `T13`, `T14` |
-| **Path coverage** | Da (bazne putanje) | Od 7 odabranih baznih putanja izvodljivo je 6. Potpuna pokrivenost svih mogućih putanja nije ostvariva zbog neograničenog broja iteracija petlje. | `T01–T06` |
+| **Path coverage** | Da (bazne putanje) | Pokriveno šest odabranih izvodljivih baznih putanja, dok P4 nije izvodljiva. Potpuna pokrivenost svih putanja nije ostvariva zbog petlje. | `T01–T06` |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
@@ -124,6 +130,7 @@ izolovano testiranje i održavanje.`
   ![Test Runner](dodatak_izvjestaju/Ajdin_Durmo/testovi.png)
   ![Code Coverage](dodatak_izvjestaju/Ajdin_Durmo/CodeCoverage.png)
 
+<sub>Analizirana metoda ostvarila je 100% pokrivenosti linija koda pokretanjem isključivo pripadajućih white-box testova.</sub>
 ---
 
 ## 3. Code Tuning (Optimizacija performansi)
@@ -151,26 +158,28 @@ izolovano testiranje i održavanje.`
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** `[6328999]`
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | Extract a Routine | Izdvojiti metodu | Brisanje prošlih takmičenja, komunikacija sa API-jem, kreiranje indeksa i dodavanje novih takmičenja izdvojeni su u zasebne metode. |
+| **2.** | Replace a Magic Number with a Named Constant | Zamijeniti literal imenovanom konstantom | Zadani nazivi takmičenja i igre, kao i korisničke poruke, zamijenjeni su imenovanim konstantama. |
+| **3.** | Rename a Variable | Preimenovati varijablu u jasniji naziv | Varijable podaci i item preimenovane su u takmicenjaSaApi i podatak. |
+| **4.** | Replace an Expression with a Routine | Zamijeniti izraz metodom | Logika određivanja datuma i kreiranja objekta takmičenja izdvojena je u zasebne metode. |
+| **5.** | Separate Query Operations from Modification Operations | Odvojiti operacije upita od operacija izmjene | Dohvatanje postojećih takmičenja i formiranje indeksa odvojeno je od dodavanja novih takmičenja u bazu. |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `12` | `3` | `-9` |
+| **Broj linija koda (LOC)** | `77` | `23` | `-54` |
+| **Indeks održavanja (MI)** | `44` | `60` | `+16` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+  ![Nakon refaktoringa](dodatak_izvjestaju/Ajdin_Durmo/refaktoring.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** `Refaktoringom je poboljšana čitljivost i organizacija koda izdvajanjem pojedinačnih odgovornosti u manje, jasno imenovane metode. Ciklomatska kompleksnost glavne metode smanjena je sa 12 na 3, broj linija koda sa 77 na 23, dok je indeks održavanja povećan sa 44 na 60. Kompleksnost je raspoređena između pomoćnih metoda, čime je olakšano razumijevanje, održavanje i buduće testiranje koda.`
