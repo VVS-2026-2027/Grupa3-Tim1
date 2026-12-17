@@ -253,5 +253,112 @@ namespace Aplikacija.Controllers
             ViewBag.Takmicenja = takmicenja;
             return View();
         }
+
+        private const int BrojZapisaNaPocetnoj = 10;
+        private const string UlogaKorisnika = "User";
+
+        // 4. Refaktoring: zajednički dio početne stranice odvojen je od podataka po ulogama.
+        [NonAction]
+        public async Task<IActionResult> Index4()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                await UcitajPodatkePoUlogamaAsync();
+            }
+
+            await OsvjeziTakmicenjaAsync();
+            return View();
+        }
+
+        private async Task UcitajPodatkePoUlogamaAsync()
+        {
+            bool administrator = User.IsInRole("Administrator");
+            if (administrator)
+            {
+                ViewBag.PendingUsers = await KorisniciNaCekanjuAsync();
+            }
+
+            if (User.IsInRole(UlogaKorisnika))
+            {
+                await UcitajPodatkeClanaAsync();
+            }
+
+            if (administrator || User.IsInRole("Employee"))
+            {
+                ViewBag.AktivneNarudzbe = await AktivneNarudzbeAsync(DateTime.Now);
+            }
+        }
+
+        private async Task<List<Korisnik>> KorisniciNaCekanjuAsync()
+        {
+            var kandidati = await (
+                from korisnik in _userManager.Users.AsNoTracking()
+                join dodjela in _context.UserRoles on korisnik.Id equals dodjela.UserId
+                join uloga in _context.Roles on dodjela.RoleId equals uloga.Id
+                where !korisnik.ClanarinaAktivna
+                select new { Korisnik = korisnik, Uloga = uloga.Name })
+                .ToListAsync();
+
+            return kandidati
+                .Where(k => k.Uloga == UlogaKorisnika)
+                .Select(k => k.Korisnik)
+                .DistinctBy(k => k.Id)
+                .ToList();
+        }
+
+        private async Task UcitajPodatkeClanaAsync()
+        {
+            var korisnikId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var korisnik = await _userManager.FindByIdAsync(korisnikId);
+
+            ViewBag.ClanarinaAktivna = korisnik!.ClanarinaAktivna;
+            var sada = DateTime.Now;
+            if (korisnik.ClanarinaAktivna)
+            {
+                var program = await _context.LoyaltyProgram.AsNoTracking()
+                    .FirstOrDefaultAsync(l => l.KorisnikId == korisnikId);
+                ViewBag.LoyaltyPoints = program?.UkupniBodovi ?? 0;
+            }
+
+            ViewBag.ImaAktivnuSesiju = await ImaAktivnuSesijuAsync(korisnikId, sada);
+        }
+
+        private Task<bool> ImaAktivnuSesijuAsync(string korisnikId, DateTime sada) =>
+            _context.Sesija.AnyAsync(s =>
+                s.KorisnikId == korisnikId &&
+                s.Status == StatusSesije.Aktivna &&
+                s.VrijemePocetka <= sada &&
+                s.VrijemeZavrsetka >= sada);
+
+        private Task<List<Narudzba>> AktivneNarudzbeAsync(DateTime sada) =>
+            _context.Narudzba.AsNoTracking()
+                .Include(n => n.Korisnik)
+                .Include(n => n.Sesija)
+                    .ThenInclude(s => s.Uredjaj)
+                .Where(n => n.Sesija.Status == StatusSesije.Aktivna
+                         && n.Sesija.VrijemePocetka <= sada
+                         && n.Sesija.VrijemeZavrsetka >= sada)
+                .OrderByDescending(n => n.VrijemeSlanja)
+                .Take(BrojZapisaNaPocetnoj)
+                .ToListAsync();
+
+        private async Task OsvjeziTakmicenjaAsync()
+        {
+            var proslaTakmicenja = await _context.Takmicenje
+                .Where(t => t.Datum < DateTime.Today)
+                .ToListAsync();
+
+            if (proslaTakmicenja.Any())
+            {
+                _context.Takmicenje.RemoveRange(proslaTakmicenja);
+                await _context.SaveChangesAsync();
+            }
+
+            ViewBag.Takmicenja = await _context.Takmicenje.AsNoTracking()
+                .Where(t => t.Datum >= DateTime.Today)
+                .OrderBy(t => t.Datum)
+                .Take(BrojZapisaNaPocetnoj)
+                .ToListAsync();
+        }
     }
 }

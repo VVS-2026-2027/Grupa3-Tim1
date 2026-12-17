@@ -111,3 +111,26 @@ Iz 15 testnih metoda dobijena su 23 uspješna izvršenja. Za `Index` je pokriven
 ![Test Explorer](dodatak_izvjestaju/Mubarak_Appa_Bugis/TestExplorer.png)
 
 ![Code Coverage za Index](dodatak_izvjestaju/Mubarak_Appa_Bugis/CodeCoverage.png)
+
+---
+
+## 3. Code Tuning (Optimizacija performansi)
+
+Za mjerenje su korišteni [BenchmarkDotNet i MemoryDiagnoser](dodatak_izvjestaju/Mubarak_Appa_Bugis/BenchmarkFinalni.md) u konfiguraciji Release nad SQLite bazom u memoriji sa 100 korisnika. Nakon 12 serija zagrijavanja mjereno je 20 × 256 poziva po verziji za korisnika s ulogama Administrator i User.
+
+### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
+
+| Faza | Git commit | Izmjena | Vrijeme | Alocirana memorija | V(G) | MI |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| `Index` | `57758fe` | Početna metoda | 6,855 ms | 1.841,76 KB | 23 | 39 |
+| `Index1` | `feb1e5b` | Filtriranje neaktivnih članova prije čitanja uloga | 4,013 ms | 1.046,23 KB | 22 | 39 |
+| `Index2` | `53ff5a7` | Jedan upit sa spajanjem tabela umjesto upita u petlji | 1,401 ms | 349,63 KB | 20 | 38 |
+| `Index3` | `656a3cb` | `AsNoTracking()` za podatke koji se samo prikazuju | 1,138 ms | 236,45 KB | 20 | 38 |
+
+![Metrike nakon svake optimizacije](dodatak_izvjestaju/Mubarak_Appa_Bugis/CodeMetrics-tuning.png)
+
+### 3.2. Diskusija (Performanse vs. Kvalitet koda)
+
+**Git commit nakon tuninga** `656a3cb`
+
+Na ovom skupu podataka vrijeme se smanjilo za 83,4%, a alokacije za 87,2%. Rano filtriranje je smanjilo broj upita, spajanje tabela uklonilo je petlju, a `AsNoTracking()` smanjio je trošak praćenja podataka. Uklanjanjem petlje i uslova u njoj V(G) je pao sa 23 na 20. Složeniji upit povećao je broj izvršnih linija sa 38 na 42, a MI je pao sa 39 na 38.
