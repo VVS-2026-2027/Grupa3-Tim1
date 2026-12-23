@@ -32,4 +32,7 @@ public class IzracunajCijenuBenchmarks
 
     [Benchmark]
     public double Verzija3() => servis.IzracunajCijenu3(pocetak, kraj, 10, Clan);
+
+    [Benchmark]
+    public double Verzija4() => servis.IzracunajCijenu4(pocetak, kraj, 10, Clan);
 }

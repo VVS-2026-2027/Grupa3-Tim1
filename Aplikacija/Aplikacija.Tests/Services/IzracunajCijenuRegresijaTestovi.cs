@@ -15,6 +15,7 @@ public class IzracunajCijenuRegresijaTestovi
         yield return servis.IzracunajCijenu1;
         yield return servis.IzracunajCijenu2;
         yield return servis.IzracunajCijenu3;
+        yield return servis.IzracunajCijenu4;
     }
 
     // Regresija i granične vrijednosti, uključujući djeliće sekunde i posljednji dan.
