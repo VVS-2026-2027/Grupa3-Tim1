@@ -13,6 +13,7 @@ public class IzracunajCijenuRegresijaTestovi
     private IEnumerable<Func<DateTime, DateTime, double, bool, double>> Varijante()
     {
         yield return servis.IzracunajCijenu1;
+        yield return servis.IzracunajCijenu2;
     }
 
     // Regresija i granične vrijednosti, uključujući djeliće sekunde i posljednji dan.
