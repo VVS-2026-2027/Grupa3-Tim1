@@ -90,4 +90,29 @@ public partial class PricingService
             (sviSati - 0.20 * snizeniSati) * cijenaPoSatu,
             BrojDecimala);
     }
+    public double IzracunajCijenu3(DateTime pocetak, DateTime kraj, double cijenaPoSatu,
+       bool clanarinaAktivna = false)
+    {
+        if (kraj <= pocetak)
+            throw new ArgumentException("Kraj mora biti poslije pocetka.");
+        if (cijenaPoSatu < 0)
+            throw new ArgumentException("Cijena po satu ne smije biti negativna.");
+        if (cijenaPoSatu == 0)
+            return 0;
+
+        if (!clanarinaAktivna)
+            return Math.Round((kraj - pocetak).TotalHours * cijenaPoSatu, BrojDecimala);
+
+        long dan = TimeSpan.TicksPerDay;
+        long pocetakJutra = 9 * TimeSpan.TicksPerHour;
+        long trajanjeJutra = 3 * TimeSpan.TicksPerHour;
+        long prijePocetka = pocetak.Ticks / dan * trajanjeJutra
+            + Math.Clamp(pocetak.Ticks % dan - pocetakJutra, 0L, trajanjeJutra);
+        long prijeKraja = kraj.Ticks / dan * trajanjeJutra
+            + Math.Clamp(kraj.Ticks % dan - pocetakJutra, 0L, trajanjeJutra);
+        long snizeniTikovi = prijeKraja - prijePocetka;
+        double sviSati = (kraj - pocetak).TotalHours;
+        double snizeniSati = TimeSpan.FromTicks(snizeniTikovi).TotalHours;
+        return Math.Round((sviSati - 0.20 * snizeniSati) * cijenaPoSatu, BrojDecimala);
+    }
 }
